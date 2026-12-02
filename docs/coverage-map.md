@@ -1,0 +1,95 @@
+# Coverage map data: Astronomy
+
+Date: 2 Dec 2026.
+Repo: richardsondx/lean-astronomy.
+Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
+Counts: Science in Lean covers 1. Other Lean work covers 3. Neither covers (the gap) 46. Total 50.
+
+## Coordinates and time (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 1 | Equatorial to horizon conversion | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 2 | Sidereal and solar day | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 3 | Precession cycle period | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 4 | Parallax distance from angle | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 5 | Proper motion shift | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 6 | Light travel time correction | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 7 | Meridian transit timing | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Photometry and telescopes (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 8 | Magnitude flux ratio, Pogson rule | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 9 | Spectral class temperature order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 10 | Telescope resolution limit, Rayleigh rule | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 11 | Signal to noise from exposure time | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 12 | Extinction dimming | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 13 | Colour index and temperature | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 14 | Detector saturation count | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Orbits and the solar system (8)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 15 | Kepler third law, period and distance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 16 | Kepler second law, equal areas | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 17 | Escape speed from a planet | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 18 | Tidal locking time sign | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 19 | Central configurations in celestial mechanics | Other Lean work covers | Lean 4 formalisation of central configurations in celestial mechanics, Moulton solutions and Saari derivative, flouzzy/smale-problems record, checked 2 Dec 2026 |
+| 20 | Moulton collinear solutions | Other Lean work covers | Lean 4 formalisation of central configurations in celestial mechanics, Moulton solutions and Saari derivative, flouzzy/smale-problems record, checked 2 Dec 2026 |
+| 21 | Asteroid belt resonance gaps | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 22 | Comet orbit return period | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Stars and the Sun (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 23 | Stellar class and temperature | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 24 | Hydrostatic balance in a star | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 25 | Proton-proton chain order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 26 | Star lifetime from mass | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 27 | White dwarf mass limit, Chandrasekhar | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 28 | Supernova types from spectra | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 29 | Sunspot cycle period | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Exoplanets (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 30 | Transit depth from radii | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 31 | Radial velocity wobble amplitude | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 32 | Habitable zone distance range | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 33 | Direct imaging contrast | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 34 | Atmosphere signal in a transit | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 35 | Planet density from mass and radius | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 36 | Multi-planet resonance chains | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## The Milky Way and galaxies (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 37 | Galaxy rotation curve flatness | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 38 | Spiral arm pattern speed | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 39 | Star formation rate from light | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 40 | Galaxy cluster mass from motions, virial rule | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 41 | Black hole mass from an orbit | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 42 | Globular cluster age order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 43 | Galactic halo shape | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Cosmology and transients (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 44 | Redshift, the zero case | Science in Lean covers | richardsondx/lean-astronomy, Floor.lean landed file, Redshift.isZero, zero redshift proved true |
+| 45 | Hubble law distance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 46 | FLRW expansion model | Other Lean work covers | Physlib, Cosmology.FLRW Basic and Age modules, module list checked at physlib.io on 2 Dec 2026 |
+| 47 | Cosmic microwave background temperature | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 48 | Dark energy acceleration sign | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 49 | Supernova light curve stretch | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 50 | Gravitational wave chirp mass | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Counting rule
+
+Rule: ours means a landed Science in Lean library states the bench task or a recorded schema form of that bench task's class. Other Lean means a named Lean project outside Science in Lean holds a library start for that bench domain. Neither means the rest. Each problem sits in exactly one set. Source: the bench is defined by Science in Lean for this field, from COVERAGE-ASTRONOMY.md and standard textbook structure, 2 Dec 2026. There is no OpenRSI bench for this field, and no external bench is implied.
