@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-astronomy.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 9. Other Lean work covers 3. Neither covers (the gap) 38. Total 50.
+Counts: Science in Lean covers 13. Other Lean work covers 3. Neither covers (the gap) 34. Total 50.
 
 ## Coordinates and time (7)
 
@@ -22,10 +22,10 @@ Counts: Science in Lean covers 9. Other Lean work covers 3. Neither covers (the 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
 | 8 | Magnitude flux ratio, Pogson rule | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave2, pogsonRatio, pogson_ratio_zero, pogson_ratio_five_mag, pogson_ratio_ten_mag, pogson_ratio_fifteen_mag, pogson_ratio_add, pogson_ratio_mono |
-| 9 | Spectral class temperature order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 10 | Telescope resolution limit, Rayleigh rule | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 11 | Signal to noise from exposure time | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 12 | Extinction dimming | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 9 | Spectral class temperature order | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave3, SpectralClass, spectralTempK, spectral_O_hotter_than_B, spectral_B_hotter_than_A, spectral_A_hotter_than_F, spectral_F_hotter_than_G, spectral_G_hotter_than_K, spectral_K_hotter_than_M, spectral_temp_order |
+| 10 | Telescope resolution limit, Rayleigh rule | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave3, rayleighNanoRad, rayleigh_green_100mm, rayleigh_green_200mm, rayleigh_zero_wavelength, rayleigh_mono_wavelength, rayleigh_double_aperture_half |
+| 11 | Signal to noise from exposure time | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave3, signalCounts, snrSquared, snr_hundred_seconds, snr_zero_time, snr_zero_rate, snr_double_time, snr_mono |
+| 12 | Extinction dimming | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave3, extinctedMagnitudeTenths, extinction_zero_airmass, extinction_three_airmasses, extinction_one_airmass, extinction_zero_rate, extinction_mono, extinction_add_airmass |
 | 13 | Colour index and temperature | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 14 | Detector saturation count | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 

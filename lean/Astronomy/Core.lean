@@ -35,6 +35,19 @@ The rules, in the order of the coverage map:
 8. Magnitude flux ratio, Pogson rule: a difference of five
    magnitudes is a flux ratio of exactly 100, and each further
    five magnitude step multiplies the ratio by another 100.
+9. Spectral class temperature order: the classes run O, B, A,
+   F, G, K, M from hottest to coolest, with representative
+   surface temperatures falling at each step.
+10. Telescope resolution limit, Rayleigh rule: the smallest
+    resolvable angle is 1.22 times the wavelength over the
+    aperture diameter.
+11. Signal to noise from exposure time: for photon counting
+    the squared signal to noise ratio equals the number of
+    signal photons counted, so it grows in proportion to the
+    exposure time at a fixed count rate.
+12. Extinction dimming: air adds extinction in proportion to
+    the airmass, so the observed magnitude is the intrinsic
+    magnitude plus the extinction per airmass times the airmass.
 -/
 
 namespace Astronomy.Core
@@ -372,5 +385,214 @@ theorem pogson_ratio_mono (a b : Nat) (h : a ≤ b) :
     pogsonRatio a ≤ pogsonRatio b := by
   unfold pogsonRatio
   exact Nat.pow_le_pow_right (by decide) h
+
+/-! ## Problem 9: spectral class temperature order -/
+
+/-- The spectral classes, in the standard order from hottest
+to coolest: O, B, A, F, G, K, M. -/
+inductive SpectralClass where
+  | O | B | A | F | G | K | M
+  deriving DecidableEq, Repr
+
+/-- A representative surface temperature for each spectral
+class, in kelvin. The values are the standard rounded
+midpoints for each class. -/
+def spectralTempK : SpectralClass → Nat
+  | .O => 30000
+  | .B => 15000
+  | .A => 8500
+  | .F => 6500
+  | .G => 5500
+  | .K => 4000
+  | .M => 3000
+
+/-- An O star is hotter than a B star. -/
+theorem spectral_O_hotter_than_B :
+    spectralTempK .B < spectralTempK .O := by
+  decide
+
+/-- A B star is hotter than an A star. -/
+theorem spectral_B_hotter_than_A :
+    spectralTempK .A < spectralTempK .B := by
+  decide
+
+/-- An A star is hotter than an F star. -/
+theorem spectral_A_hotter_than_F :
+    spectralTempK .F < spectralTempK .A := by
+  decide
+
+/-- An F star is hotter than a G star. -/
+theorem spectral_F_hotter_than_G :
+    spectralTempK .G < spectralTempK .F := by
+  decide
+
+/-- A G star is hotter than a K star. The Sun is a G star,
+with a representative temperature of 5500 kelvin in this
+rounded table. -/
+theorem spectral_G_hotter_than_K :
+    spectralTempK .K < spectralTempK .G ∧ spectralTempK .G = 5500 := by
+  decide
+
+/-- A K star is hotter than an M star, and an M star, the
+coolest class, has a representative temperature of 3000
+kelvin. -/
+theorem spectral_K_hotter_than_M :
+    spectralTempK .M < spectralTempK .K ∧ spectralTempK .M = 3000 := by
+  decide
+
+/-- The full order in one statement: temperatures fall
+strictly at every step from O down to M, so in particular
+every O star in this table is hotter than every M star. -/
+theorem spectral_temp_order :
+    spectralTempK .O > spectralTempK .B ∧
+    spectralTempK .B > spectralTempK .A ∧
+    spectralTempK .A > spectralTempK .F ∧
+    spectralTempK .F > spectralTempK .G ∧
+    spectralTempK .G > spectralTempK .K ∧
+    spectralTempK .K > spectralTempK .M ∧
+    spectralTempK .O > spectralTempK .M := by
+  decide
+
+/-! ## Problem 10: telescope resolution limit, Rayleigh rule -/
+
+/-- The Rayleigh resolution limit, in nanoradians, for a
+wavelength in nanometres and an aperture in millimetres.
+The angle is 1.22 times wavelength over aperture in radians,
+which is 1220 times wavelength over aperture in nanoradians
+once the units are multiplied out. -/
+def rayleighNanoRad (wavelengthNm apertureMm : Nat) : Nat :=
+  1220 * wavelengthNm / apertureMm
+
+/-- Green light at 550 nanometres through a 100 millimetre
+aperture resolves 6710 nanoradians, about 1.4 arcseconds. -/
+theorem rayleigh_green_100mm : rayleighNanoRad 550 100 = 6710 := by
+  decide
+
+/-- Doubling the aperture to 200 millimetres halves the
+limit to 3355 nanoradians: a bigger aperture resolves
+finer detail. -/
+theorem rayleigh_green_200mm : rayleighNanoRad 550 200 = 3355 := by
+  decide
+
+/-- No light, no angle: a zero wavelength gives a zero
+limit at any aperture. -/
+theorem rayleigh_zero_wavelength (apertureMm : Nat) :
+    rayleighNanoRad 0 apertureMm = 0 := by
+  simp [rayleighNanoRad]
+
+/-- A longer wavelength never gives a finer limit at the
+same aperture. -/
+theorem rayleigh_mono_wavelength (a b apertureMm : Nat) (h : a ≤ b) :
+    rayleighNanoRad a apertureMm ≤ rayleighNanoRad b apertureMm := by
+  unfold rayleighNanoRad
+  exact Nat.div_le_div_right (Nat.mul_le_mul_left 1220 h)
+
+/-- The 200 millimetre limit is exactly half the 100
+millimetre limit for green light. -/
+theorem rayleigh_double_aperture_half :
+    rayleighNanoRad 550 200 * 2 = rayleighNanoRad 550 100 := by
+  decide
+
+/-! ## Problem 11: signal to noise from exposure time -/
+
+/-- The number of signal photons counted, at a count rate
+per second over an exposure in seconds. -/
+def signalCounts (ratePerSec seconds : Nat) : Nat :=
+  ratePerSec * seconds
+
+/-- The squared signal to noise ratio for photon counting.
+The noise is the square root of the signal count, so the
+squared ratio equals the signal count itself. -/
+def snrSquared (ratePerSec seconds : Nat) : Nat :=
+  signalCounts ratePerSec seconds
+
+/-- At 100 counts per second for 100 seconds, 10000 photons
+are counted, so the squared ratio is 10000 and the ratio
+itself is 100. -/
+theorem snr_hundred_seconds :
+    snrSquared 100 100 = 10000 ∧ 100 * 100 = snrSquared 100 100 := by
+  decide
+
+/-- No exposure, no signal: the squared ratio is zero at
+any count rate. -/
+theorem snr_zero_time (ratePerSec : Nat) : snrSquared ratePerSec 0 = 0 := by
+  simp [snrSquared, signalCounts]
+
+/-- A source with no count rate gives no signal however
+long the exposure. -/
+theorem snr_zero_rate (seconds : Nat) : snrSquared 0 seconds = 0 := by
+  simp [snrSquared, signalCounts]
+
+/-- Doubling the exposure time doubles the squared ratio:
+the ratio itself grows with the square root of the time. -/
+theorem snr_double_time (ratePerSec seconds : Nat) :
+    snrSquared ratePerSec (2 * seconds)
+      = 2 * snrSquared ratePerSec seconds := by
+  unfold snrSquared signalCounts
+  calc ratePerSec * (2 * seconds) = ratePerSec * (seconds + seconds) := by
+        congr 1
+        omega
+    _ = ratePerSec * seconds + ratePerSec * seconds :=
+        Nat.mul_add ratePerSec seconds seconds
+    _ = 2 * (ratePerSec * seconds) := by omega
+
+/-- A longer exposure never lowers the squared ratio at a
+fixed count rate. -/
+theorem snr_mono (ratePerSec a b : Nat) (h : a ≤ b) :
+    snrSquared ratePerSec a ≤ snrSquared ratePerSec b := by
+  unfold snrSquared signalCounts
+  exact Nat.mul_le_mul_left ratePerSec h
+
+/-! ## Problem 12: extinction dimming -/
+
+/-- The observed magnitude, in tenths of a magnitude, after
+extinction. The intrinsic magnitude in tenths plus the
+extinction in tenths per airmass times the airmass. -/
+def extinctedMagnitudeTenths
+    (intrinsicTenths extinctionTenthsPerAirmass airmass : Nat) : Nat :=
+  intrinsicTenths + extinctionTenthsPerAirmass * airmass
+
+/-- At zero airmass, looking straight out of the air, there
+is no dimming whatever the extinction rate. -/
+theorem extinction_zero_airmass (intrinsicTenths k : Nat) :
+    extinctedMagnitudeTenths intrinsicTenths k 0 = intrinsicTenths := by
+  simp [extinctedMagnitudeTenths]
+
+/-- A star of intrinsic magnitude 5.0, seen through three
+airmasses at 0.2 magnitudes of extinction per airmass, is
+observed at magnitude 5.6: six tenths dimmer. -/
+theorem extinction_three_airmasses :
+    extinctedMagnitudeTenths 50 2 3 = 56 := by
+  decide
+
+/-- One airmass at 0.2 per airmass dims a magnitude 5.0
+star to 5.2. -/
+theorem extinction_one_airmass :
+    extinctedMagnitudeTenths 50 2 1 = 52 := by
+  decide
+
+/-- With no extinction rate there is no dimming at any
+airmass. -/
+theorem extinction_zero_rate (intrinsicTenths airmass : Nat) :
+    extinctedMagnitudeTenths intrinsicTenths 0 airmass
+      = intrinsicTenths := by
+  simp [extinctedMagnitudeTenths]
+
+/-- More airmass never makes a star brighter: the observed
+magnitude number never falls as the airmass grows. -/
+theorem extinction_mono (intrinsicTenths k a b : Nat) (h : a ≤ b) :
+    extinctedMagnitudeTenths intrinsicTenths k a
+      ≤ extinctedMagnitudeTenths intrinsicTenths k b := by
+  unfold extinctedMagnitudeTenths
+  have h2 : k * a ≤ k * b := Nat.mul_le_mul_left k h
+  omega
+
+/-- Each extra airmass adds the same extinction again. -/
+theorem extinction_add_airmass (intrinsicTenths k a b : Nat) :
+    extinctedMagnitudeTenths intrinsicTenths k (a + b)
+      = extinctedMagnitudeTenths intrinsicTenths k a + k * b := by
+  unfold extinctedMagnitudeTenths
+  rw [Nat.mul_add]
+  omega
 
 end Astronomy.Core
