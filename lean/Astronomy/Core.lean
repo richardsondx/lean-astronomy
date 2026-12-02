@@ -23,6 +23,18 @@ The rules, in the order of the coverage map:
    degrees, which is 1296000 arcseconds, in about 25772 years.
 4. Parallax distance from angle: a star with parallax p arcseconds
    is at distance d = 1 / p parsecs.
+5. Proper motion shift: a star with proper motion mu arcseconds
+   per year shifts by mu * t arcseconds in t years.
+6. Light travel time correction: light takes about 499 seconds
+   to cross one astronomical unit, so the light travel time for
+   a distance of d astronomical units is 499 * d seconds, and an
+   observed event time must be corrected back by that amount.
+7. Meridian transit timing: an object crosses the meridian once
+   per sidereal day, when its hour angle is zero, and the hour
+   angle grows by 15 degrees per hour after transit.
+8. Magnitude flux ratio, Pogson rule: a difference of five
+   magnitudes is a flux ratio of exactly 100, and each further
+   five magnitude step multiplies the ratio by another 100.
 -/
 
 namespace Astronomy.Core
@@ -184,5 +196,181 @@ theorem parallax_half_arcsec : parallaxDistanceMilli 500 = 2000 := by
 quartering the angle multiplies the distance by four. -/
 theorem parallax_quarter_arcsec : parallaxDistanceMilli 250 = 4000 := by
   decide
+
+/-! ## Problem 5: proper motion shift -/
+
+/-- The angular shift from proper motion, with the proper
+motion in thousandths of an arcsecond per year and the shift
+in thousandths of an arcsecond: shift = mu * t. -/
+def properMotionShiftMilliArcsec (muMilliArcsecPerYear years : Nat) : Nat :=
+  muMilliArcsecPerYear * years
+
+/-- Barnard's star, the fastest known, moves about 10300
+thousandths of an arcsecond per year. In ten years it shifts
+103000 thousandths of an arcsecond, 103 arcseconds. -/
+theorem proper_motion_barnards_ten_years :
+    properMotionShiftMilliArcsec 10300 10 = 103000 := by
+  decide
+
+/-- In no time there is no shift, whatever the proper motion. -/
+theorem proper_motion_zero_years (mu : Nat) :
+    properMotionShiftMilliArcsec mu 0 = 0 := by
+  simp [properMotionShiftMilliArcsec]
+
+/-- A star with no proper motion never shifts. -/
+theorem proper_motion_zero_rate (years : Nat) :
+    properMotionShiftMilliArcsec 0 years = 0 := by
+  simp [properMotionShiftMilliArcsec]
+
+/-- The shift never goes backwards: more years means at least
+as much shift. -/
+theorem proper_motion_mono (mu a b : Nat) (h : a ≤ b) :
+    properMotionShiftMilliArcsec mu a ≤ properMotionShiftMilliArcsec mu b := by
+  unfold properMotionShiftMilliArcsec
+  exact Nat.mul_le_mul_left mu h
+
+/-- Doubling the time doubles the shift. -/
+theorem proper_motion_double_time (mu years : Nat) :
+    properMotionShiftMilliArcsec mu (2 * years)
+      = 2 * properMotionShiftMilliArcsec mu years := by
+  unfold properMotionShiftMilliArcsec
+  calc mu * (2 * years) = mu * (years + years) := by
+        congr 1
+        omega
+    _ = mu * years + mu * years := Nat.mul_add mu years years
+    _ = 2 * (mu * years) := by omega
+
+/-! ## Problem 6: light travel time correction -/
+
+/-- The light travel time across one astronomical unit, in
+seconds, rounded to a whole number: 499. -/
+def lightSecondsPerAU : Nat := 499
+
+/-- The light travel time for a distance in astronomical
+units, in seconds: 499 seconds per unit. An event seen now
+happened this many seconds ago, so the correction subtracts
+this amount from the observed time. -/
+def lightTravelSeconds (distanceAU : Nat) : Nat :=
+  lightSecondsPerAU * distanceAU
+
+/-- Light from the Sun takes 499 seconds to reach the Earth,
+one astronomical unit away: about eight minutes. -/
+theorem light_travel_one_au : lightTravelSeconds 1 = 499 := by
+  decide
+
+/-- Light from Jupiter at five astronomical units takes 2495
+seconds, about 42 minutes. -/
+theorem light_travel_five_au : lightTravelSeconds 5 = 2495 := by
+  decide
+
+/-- A source at zero distance needs no correction. -/
+theorem light_travel_zero : lightTravelSeconds 0 = 0 := by
+  simp [lightTravelSeconds, lightSecondsPerAU]
+
+/-- The corrected event time: the observed time minus the
+light travel time. For an event observed at second 3000 from
+a source five astronomical units away, the event happened at
+second 505. -/
+def correctedEventSeconds (observedSeconds distanceAU : Nat) : Nat :=
+  observedSeconds - lightTravelSeconds distanceAU
+
+theorem corrected_event_five_au : correctedEventSeconds 3000 5 = 505 := by
+  decide
+
+/-- The travel time never goes backwards: a greater distance
+means at least as much travel time. -/
+theorem light_travel_mono (a b : Nat) (h : a ≤ b) :
+    lightTravelSeconds a ≤ lightTravelSeconds b := by
+  unfold lightTravelSeconds lightSecondsPerAU
+  exact Nat.mul_le_mul_left 499 h
+
+/-! ## Problem 7: meridian transit timing -/
+
+/-- The time of the n-th meridian transit after a first transit
+at firstTransitSeconds, in seconds. Transits repeat once per
+sidereal day, so the n-th transit is the first plus n sidereal
+days. -/
+def transitTimeSeconds (firstTransitSeconds n : Nat) : Nat :=
+  firstTransitSeconds + n * siderealDaySeconds
+
+/-- The zeroth transit is the first transit itself. -/
+theorem transit_zero (t : Nat) : transitTimeSeconds t 0 = t := by
+  simp [transitTimeSeconds]
+
+/-- Each next transit is exactly one sidereal day later. -/
+theorem transit_next (t n : Nat) :
+    transitTimeSeconds t (n + 1) = transitTimeSeconds t n + siderealDaySeconds := by
+  unfold transitTimeSeconds siderealDaySeconds
+  omega
+
+/-- A first transit at second 1000 is followed by one at
+second 87164, one sidereal day of 86164 seconds later. -/
+theorem transit_one_day_after : transitTimeSeconds 1000 1 = 87164 := by
+  decide
+
+/-- The hour angle in degrees, a whole number of hours after
+transit. The hour angle is zero at transit and grows by 15
+degrees per hour, wrapping round the full circle of 360
+degrees. -/
+def hourAngleDeg (hoursAfterTransit : Nat) : Nat :=
+  (15 * hoursAfterTransit) % 360
+
+/-- At transit the hour angle is zero: that is what transit
+means. -/
+theorem hour_angle_at_transit : hourAngleDeg 0 = 0 := by
+  decide
+
+/-- Six hours after transit the hour angle is 90 degrees: the
+object is a quarter turn past the meridian. -/
+theorem hour_angle_six_hours : hourAngleDeg 6 = 90 := by
+  decide
+
+/-- Twenty four hours of hour angle growth is the full circle,
+so the hour angle is back to zero. -/
+theorem hour_angle_full_circle : hourAngleDeg 24 = 0 := by
+  decide
+
+/-! ## Problem 8: magnitude flux ratio, Pogson rule -/
+
+/-- The Pogson flux ratio for a magnitude difference counted
+in whole steps of five magnitudes. Five magnitudes is a ratio
+of exactly 100, so a difference of five times n magnitudes is
+a ratio of 100 to the power n: the brighter object sends this
+many times as much flux. -/
+def pogsonRatio (fiveMagSteps : Nat) : Nat :=
+  100 ^ fiveMagSteps
+
+/-- Equal magnitudes mean equal flux: the ratio is one. -/
+theorem pogson_ratio_zero : pogsonRatio 0 = 1 := by
+  decide
+
+/-- Five magnitudes of difference is a flux ratio of exactly
+100. This is the defining step of the Pogson rule. -/
+theorem pogson_ratio_five_mag : pogsonRatio 1 = 100 := by
+  decide
+
+/-- Ten magnitudes of difference is a flux ratio of 10000,
+one hundred squared. -/
+theorem pogson_ratio_ten_mag : pogsonRatio 2 = 10000 := by
+  decide
+
+/-- Fifteen magnitudes of difference is a flux ratio of a
+million, one hundred cubed. -/
+theorem pogson_ratio_fifteen_mag : pogsonRatio 3 = 1000000 := by
+  decide
+
+/-- Magnitude steps add while flux ratios multiply: the ratio
+for two steps taken together is the product of the ratios for
+each step. -/
+theorem pogson_ratio_add (a b : Nat) :
+    pogsonRatio (a + b) = pogsonRatio a * pogsonRatio b := by
+  simp [pogsonRatio, Nat.pow_add]
+
+/-- A larger magnitude difference never gives a smaller flux
+ratio. -/
+theorem pogson_ratio_mono (a b : Nat) (h : a ≤ b) :
+    pogsonRatio a ≤ pogsonRatio b := by
+  unfold pogsonRatio
+  exact Nat.pow_le_pow_right (by decide) h
 
 end Astronomy.Core

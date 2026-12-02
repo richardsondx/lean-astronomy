@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-astronomy.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 5. Other Lean work covers 3. Neither covers (the gap) 42. Total 50.
+Counts: Science in Lean covers 9. Other Lean work covers 3. Neither covers (the gap) 38. Total 50.
 
 ## Coordinates and time (7)
 
@@ -13,15 +13,15 @@ Counts: Science in Lean covers 5. Other Lean work covers 3. Neither covers (the 
 | 2 | Sidereal and solar day | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02, solarDaySeconds, siderealDaySeconds, siderealDays, sidereal_day_shorter, sidereal_day_difference, sidereal_days_one_year, sidereal_days_no_orbit, sidereal_days_excess |
 | 3 | Precession cycle period | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02, fullCircleArcsec, precessionRateArcsecPerYear, precessionPeriodYears, precessionArcsec, precession_one_degree, precession_period_close, precession_mono, precession_two_periods |
 | 4 | Parallax distance from angle | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02, parallaxDistanceMilli, parallax_one_arcsec, parallax_half_arcsec, parallax_quarter_arcsec |
-| 5 | Proper motion shift | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 6 | Light travel time correction | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 7 | Meridian transit timing | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 5 | Proper motion shift | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave2, properMotionShiftMilliArcsec, proper_motion_barnards_ten_years, proper_motion_zero_years, proper_motion_zero_rate, proper_motion_mono, proper_motion_double_time |
+| 6 | Light travel time correction | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave2, lightSecondsPerAU, lightTravelSeconds, correctedEventSeconds, light_travel_one_au, light_travel_five_au, light_travel_zero, corrected_event_five_au, light_travel_mono |
+| 7 | Meridian transit timing | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave2, transitTimeSeconds, hourAngleDeg, transit_zero, transit_next, transit_one_day_after, hour_angle_at_transit, hour_angle_six_hours, hour_angle_full_circle |
 
 ## Photometry and telescopes (7)
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 8 | Magnitude flux ratio, Pogson rule | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 8 | Magnitude flux ratio, Pogson rule | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave2, pogsonRatio, pogson_ratio_zero, pogson_ratio_five_mag, pogson_ratio_ten_mag, pogson_ratio_fifteen_mag, pogson_ratio_add, pogson_ratio_mono |
 | 9 | Spectral class temperature order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 10 | Telescope resolution limit, Rayleigh rule | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 11 | Signal to noise from exposure time | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
