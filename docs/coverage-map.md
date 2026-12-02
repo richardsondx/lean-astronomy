@@ -3,16 +3,16 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-astronomy.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 1. Other Lean work covers 3. Neither covers (the gap) 46. Total 50.
+Counts: Science in Lean covers 5. Other Lean work covers 3. Neither covers (the gap) 42. Total 50.
 
 ## Coordinates and time (7)
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 1 | Equatorial to horizon conversion | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 2 | Sidereal and solar day | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 3 | Precession cycle period | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 4 | Parallax distance from angle | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 1 | Equatorial to horizon conversion | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02, sinAltitudeNano, sinAltitude_equator_meridian_zenith, sinAltitude_pole_star, sinAltitude_equator_horizon, sinAltitude_zenith_when_dec_eq_lat |
+| 2 | Sidereal and solar day | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02, solarDaySeconds, siderealDaySeconds, siderealDays, sidereal_day_shorter, sidereal_day_difference, sidereal_days_one_year, sidereal_days_no_orbit, sidereal_days_excess |
+| 3 | Precession cycle period | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02, fullCircleArcsec, precessionRateArcsecPerYear, precessionPeriodYears, precessionArcsec, precession_one_degree, precession_period_close, precession_mono, precession_two_periods |
+| 4 | Parallax distance from angle | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02, parallaxDistanceMilli, parallax_one_arcsec, parallax_half_arcsec, parallax_quarter_arcsec |
 | 5 | Proper motion shift | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 6 | Light travel time correction | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 7 | Meridian transit timing | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
