@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-astronomy.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 41. Other Lean work covers 3. Neither covers (the gap) 6. Total 50.
+Counts: Science in Lean covers 45. Other Lean work covers 3. Neither covers (the gap) 2. Total 50.
 
 ## Coordinates and time (7)
 
@@ -76,17 +76,17 @@ Counts: Science in Lean covers 41. Other Lean work covers 3. Neither covers (the
 | 40 | Galaxy cluster mass from motions, virial rule | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-03, virialMass, virialMassHolds, virial_mass_example, virial_mass_holds_example, virial_mass_spread_three, virial_mass_zero_spread, virial_mass_zero_radius, virial_mass_family, virial_mass_mono_spread, virial_mass_double_radius |
 | 41 | Black hole mass from an orbit | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-03, blackHoleMassHolds, black_hole_mass_example, black_hole_mass_wider_orbit, black_hole_mass_unit_period, black_hole_mass_zero_radius, black_hole_mass_family, black_hole_mass_unit_period_iff, black_hole_mass_mono_radius |
 | 42 | Globular cluster age order | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-03, GlobularCluster, globularAgeGyr, globular_m4_younger_than_tuc47, globular_tuc47_younger_than_omegaCen, globular_omegaCen_younger_than_ngc6397, globular_age_order, globular_age_old_and_oldest, globular_ngc6397_oldest, globular_age_ten_only_m4 |
-| 43 | Galactic halo shape | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 43 | Galactic halo shape | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-03-wave3, haloSquashUnits, haloIsSpherical, haloIsFlattened, halo_milky_way_squash, halo_spherical_zero_squash, halo_milky_way_flattened, halo_spherical_not_flattened, halo_squash_zero_iff_spherical, halo_squash_mono_equatorial, halo_squash_double_scale |
 
 ## Cosmology and transients (7)
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
 | 44 | Redshift, the zero case | Science in Lean covers | richardsondx/lean-astronomy, Floor.lean landed file, Redshift.isZero, zero redshift proved true |
-| 45 | Hubble law distance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 45 | Hubble law distance | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-03-wave3, hubbleConstantKmSPerMpc, hubbleVelocityKmS, hubbleDistanceMpc, hubble_velocity_ten_mpc, hubble_velocity_one_mpc, hubble_velocity_zero, hubble_distance_from_velocity, hubble_distance_recovers, hubble_velocity_mono, hubble_velocity_double |
 | 46 | FLRW expansion model | Other Lean work covers | Physlib, Cosmology.FLRW Basic and Age modules, module list checked at physlib.io on 2 Dec 2026 |
-| 47 | Cosmic microwave background temperature | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 48 | Dark energy acceleration sign | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 47 | Cosmic microwave background temperature | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-03-wave3, cmbTempNowMilliK, cmbTempMilliK, cmb_temp_now, cmb_temp_redshift_one, cmb_temp_redshift_nine, cmb_temp_recombination, cmb_temp_positive, cmb_temp_mono, cmb_temp_step |
+| 48 | Dark energy acceleration sign | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-03-wave3, accelerationSignUnits, universeAccelerates, acceleration_sign_today, acceleration_today, acceleration_sign_matter_only, acceleration_sign_balance_point, acceleration_iff_sign_positive, acceleration_sign_mono_dark_energy, acceleration_sign_double_scale |
 | 49 | Supernova light curve stretch | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 50 | Gravitational wave chirp mass | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 

@@ -175,6 +175,27 @@ The rules, in the order of the coverage map:
 42. Globular cluster age order: globular clusters are old,
     and their rounded ages in billions of years put them in
     a fixed order from youngest to oldest in the table here.
+43. Galactic halo shape: the dark halo of a galaxy is close
+    to round but a little squashed, so the polar radius is a
+    little less than the equatorial radius. The squash is
+    the equatorial radius minus the polar radius: zero for a
+    perfect sphere, positive for a flattened halo.
+45. Hubble law distance: a galaxy takes part in the
+    expansion of the universe, so its recession speed grows
+    in proportion to its distance, at about 70 kilometres
+    per second for each megaparsec. Read the other way, the
+    distance is the recession speed divided by that rate.
+47. Cosmic microwave background temperature: the background
+    light left from the hot early universe has cooled to
+    2.725 kelvin today, and it was hotter in the past in
+    proportion to one plus the redshift: at redshift 1099,
+    when the background was released, it was about 3000
+    kelvin.
+48. Dark energy acceleration sign: the expansion speeds up
+    when dark energy wins against matter. With the dark
+    energy share counted twice, the sign of the acceleration
+    is twice the dark energy density minus the matter
+    density: positive means the expansion accelerates.
 -/
 
 namespace Astronomy.Core
@@ -2716,5 +2737,293 @@ theorem globular_age_ten_only_m4 :
     (globularAgeGyr .m4 = 10 ∧ globularAgeGyr .tuc47 ≠ 10 ∧
       globularAgeGyr .omegaCen ≠ 10 ∧ globularAgeGyr .ngc6397 ≠ 10) := by
   decide
+
+/-! ## Problem 43: galactic halo shape -/
+
+/-- The squash of a galactic halo, in whole radius units:
+the equatorial radius minus the polar radius. A perfect
+sphere has a squash of zero. A flattened, oblate halo, the
+usual shape for a galaxy halo, has a positive squash, and
+the bigger the squash the flatter the halo. -/
+def haloSquashUnits (equatorialRadius polarRadius : Nat) : Nat :=
+  equatorialRadius - polarRadius
+
+/-- A halo is spherical when its two radii agree: the polar
+radius reaches the full equatorial radius, so nothing is
+squashed away. -/
+def haloIsSpherical (equatorialRadius polarRadius : Nat) : Prop :=
+  equatorialRadius = polarRadius
+
+/-- A halo is flattened when its polar radius falls short
+of its equatorial radius: the halo is squashed down along
+its axis. -/
+def haloIsFlattened (equatorialRadius polarRadius : Nat) : Prop :=
+  polarRadius < equatorialRadius
+
+/-- The Milky Way halo in rounded units: an equatorial
+radius of 10 and a polar radius of 8, an axis ratio of
+about eight tenths, gives a squash of 2. The halo is close
+to round, but not exactly round. -/
+theorem halo_milky_way_squash : haloSquashUnits 10 8 = 2 := by
+  decide
+
+/-- A spherical halo has no squash, whatever its radius:
+the two radii agree, so their difference is zero. -/
+theorem halo_spherical_zero_squash (radius : Nat) :
+    haloSquashUnits radius radius = 0 := by
+  simp [haloSquashUnits]
+
+/-- The Milky Way halo of the worked case is flattened:
+its polar radius of 8 falls short of its equatorial
+radius of 10. -/
+theorem halo_milky_way_flattened : haloIsFlattened 10 8 := by
+  unfold haloIsFlattened
+  decide
+
+/-- No spherical halo is flattened: when the radii agree
+the polar radius cannot fall short of the equatorial one. -/
+theorem halo_spherical_not_flattened (radius : Nat) :
+    ¬ haloIsFlattened radius radius := by
+  unfold haloIsFlattened
+  omega
+
+/-- With the polar radius no bigger than the equatorial
+one, the squash is zero exactly when the halo is
+spherical: no squash and a perfect sphere are the same
+thing for a halo that is not stretched the other way. -/
+theorem halo_squash_zero_iff_spherical
+    (equatorialRadius polarRadius : Nat)
+    (h : polarRadius ≤ equatorialRadius) :
+    haloSquashUnits equatorialRadius polarRadius = 0
+      ↔ haloIsSpherical equatorialRadius polarRadius := by
+  unfold haloSquashUnits haloIsSpherical
+  omega
+
+/-- A larger equatorial radius never gives a smaller
+squash at a fixed polar radius: stretching a halo out
+sideways never makes it rounder. -/
+theorem halo_squash_mono_equatorial (polarRadius a b : Nat) (h : a ≤ b) :
+    haloSquashUnits a polarRadius ≤ haloSquashUnits b polarRadius := by
+  unfold haloSquashUnits
+  exact Nat.sub_le_sub_right h polarRadius
+
+/-- Scaling a halo up by a factor of two doubles its
+squash: the shape is the same, only the size changes, and
+the difference of the radii doubles with the radii. -/
+theorem halo_squash_double_scale (equatorialRadius polarRadius : Nat) :
+    haloSquashUnits (2 * equatorialRadius) (2 * polarRadius)
+      = 2 * haloSquashUnits equatorialRadius polarRadius := by
+  unfold haloSquashUnits
+  omega
+
+/-! ## Problem 45: Hubble law distance -/
+
+/-- The Hubble constant, rounded to a whole number: 70
+kilometres per second of recession speed for each
+megaparsec of distance. -/
+def hubbleConstantKmSPerMpc : Nat := 70
+
+/-- The recession speed of a galaxy, in kilometres per
+second, from its distance in megaparsecs: the Hubble law,
+speed is the Hubble constant times the distance. Galaxies
+further away recede faster, in exact proportion. -/
+def hubbleVelocityKmS (distanceMpc : Nat) : Nat :=
+  hubbleConstantKmSPerMpc * distanceMpc
+
+/-- The Hubble law distance, in megaparsecs, from a
+recession speed in kilometres per second: the speed
+divided by the Hubble constant. This is the law read the
+other way, the way distances are found from spectra. -/
+def hubbleDistanceMpc (velocityKmS : Nat) : Nat :=
+  velocityKmS / hubbleConstantKmSPerMpc
+
+/-- A galaxy 10 megaparsecs away recedes at 700 kilometres
+per second: ten times the Hubble constant. -/
+theorem hubble_velocity_ten_mpc : hubbleVelocityKmS 10 = 700 := by
+  decide
+
+/-- A galaxy one megaparsec away recedes at exactly the
+Hubble constant, 70 kilometres per second: that is what
+the constant means. -/
+theorem hubble_velocity_one_mpc :
+    hubbleVelocityKmS 1 = hubbleConstantKmSPerMpc := by
+  unfold hubbleVelocityKmS hubbleConstantKmSPerMpc
+  decide
+
+/-- A galaxy at zero distance has zero recession speed:
+the law passes through the origin, with no offset. -/
+theorem hubble_velocity_zero : hubbleVelocityKmS 0 = 0 := by
+  simp [hubbleVelocityKmS, hubbleConstantKmSPerMpc]
+
+/-- The distance read back from the speed of the worked
+case is the distance that went in: a speed of 700
+kilometres per second sits 10 megaparsecs away. -/
+theorem hubble_distance_from_velocity : hubbleDistanceMpc 700 = 10 := by
+  decide
+
+/-- The two directions of the law undo each other for
+every distance: the distance found from the recession
+speed of a galaxy at distance d is d itself. -/
+theorem hubble_distance_recovers (distanceMpc : Nat) :
+    hubbleDistanceMpc (hubbleVelocityKmS distanceMpc) = distanceMpc := by
+  unfold hubbleDistanceMpc hubbleVelocityKmS hubbleConstantKmSPerMpc
+  exact Nat.mul_div_cancel_left distanceMpc (by decide)
+
+/-- A greater distance never gives a smaller recession
+speed: the speed grows with the distance, which is the
+expansion of the universe in one line. -/
+theorem hubble_velocity_mono (a b : Nat) (h : a ≤ b) :
+    hubbleVelocityKmS a ≤ hubbleVelocityKmS b := by
+  unfold hubbleVelocityKmS hubbleConstantKmSPerMpc
+  exact Nat.mul_le_mul_left 70 h
+
+/-- Doubling the distance doubles the recession speed:
+the proportion has no bend in it. -/
+theorem hubble_velocity_double (distanceMpc : Nat) :
+    hubbleVelocityKmS (2 * distanceMpc)
+      = 2 * hubbleVelocityKmS distanceMpc := by
+  unfold hubbleVelocityKmS hubbleConstantKmSPerMpc
+  omega
+
+/-! ## Problem 47: cosmic microwave background temperature -/
+
+/-- The temperature of the cosmic microwave background
+today, in thousandths of a kelvin: 2725, that is 2.725
+kelvin, the cooled glow of the early universe. -/
+def cmbTempNowMilliK : Nat := 2725
+
+/-- The temperature of the cosmic microwave background at
+a redshift, in thousandths of a kelvin: today's
+temperature times one plus the redshift. Space has
+stretched since the light set out, so looking back to a
+higher redshift means a hotter background. -/
+def cmbTempMilliK (redshift : Nat) : Nat :=
+  cmbTempNowMilliK * (1 + redshift)
+
+/-- At redshift zero, here and now, the temperature is
+today's temperature: 2725 thousandths of a kelvin. -/
+theorem cmb_temp_now : cmbTempMilliK 0 = cmbTempNowMilliK := by
+  unfold cmbTempMilliK cmbTempNowMilliK
+  decide
+
+/-- At redshift one the universe was half its present
+size and the background was twice as hot: 5450
+thousandths of a kelvin, 5.45 kelvin. -/
+theorem cmb_temp_redshift_one : cmbTempMilliK 1 = 5450 := by
+  decide
+
+/-- At redshift nine the background was ten times as hot
+as today: 27250 thousandths of a kelvin. -/
+theorem cmb_temp_redshift_nine : cmbTempMilliK 9 = 27250 := by
+  decide
+
+/-- At redshift 1099, when the background light was
+released, the temperature was 2725 times 1100, which is
+2997500 thousandths of a kelvin, about 3000 kelvin: the
+glow of a cool star, filling the whole sky. -/
+theorem cmb_temp_recombination : cmbTempMilliK 1099 = 2997500 := by
+  decide
+
+/-- The background was always hot in the past: the
+temperature at any redshift is positive, since today's
+temperature is positive and one plus the redshift is at
+least one. -/
+theorem cmb_temp_positive (redshift : Nat) : 0 < cmbTempMilliK redshift := by
+  unfold cmbTempMilliK cmbTempNowMilliK
+  omega
+
+/-- A higher redshift never gives a cooler background:
+further back in time is never colder. -/
+theorem cmb_temp_mono (a b : Nat) (h : a ≤ b) :
+    cmbTempMilliK a ≤ cmbTempMilliK b := by
+  unfold cmbTempMilliK cmbTempNowMilliK
+  have h2 : 1 + a ≤ 1 + b := by omega
+  exact Nat.mul_le_mul_left 2725 h2
+
+/-- Each step of one more redshift adds today's
+temperature once more: the temperature grows by 2725
+thousandths of a kelvin per unit of redshift. -/
+theorem cmb_temp_step (redshift : Nat) :
+    cmbTempMilliK (redshift + 1) = cmbTempMilliK redshift + cmbTempNowMilliK := by
+  unfold cmbTempMilliK cmbTempNowMilliK
+  omega
+
+/-! ## Problem 48: dark energy acceleration sign -/
+
+/-- The sign of the acceleration of the expansion, in
+whole density units: twice the dark energy density minus
+the matter density. Matter pulls the expansion back,
+dark energy pushes it forward and counts twice in this
+balance, so the sign of this difference is the sign of
+the acceleration itself. The value can be negative, so
+it is an Int. -/
+def accelerationSignUnits (matterDensity darkEnergyDensity : Nat) : Int :=
+  2 * (darkEnergyDensity : Int) - (matterDensity : Int)
+
+/-- The universe accelerates when the balance is
+positive: twice the dark energy density beats the matter
+density. -/
+def universeAccelerates (matterDensity darkEnergyDensity : Nat) : Prop :=
+  matterDensity < 2 * darkEnergyDensity
+
+/-- The universe today, in rounded shares: matter 30 and
+dark energy 70 give a balance of 140 minus 30, which is
+110, positive. The expansion accelerates, which is the
+discovery the sign records. -/
+theorem acceleration_sign_today : accelerationSignUnits 30 70 = 110 := by
+  decide
+
+/-- Today's universe accelerates in the predicate form
+too: twice 70 beats 30. -/
+theorem acceleration_today : universeAccelerates 30 70 := by
+  unfold universeAccelerates
+  decide
+
+/-- A universe of matter alone decelerates: matter 30
+with no dark energy gives a balance of -30, negative, so
+the expansion slows down. -/
+theorem acceleration_sign_matter_only :
+    accelerationSignUnits 30 0 = -30 ∧ ¬ universeAccelerates 30 0 := by
+  unfold accelerationSignUnits universeAccelerates
+  decide
+
+/-- At the balance point, matter 60 against dark energy
+30, the sign is zero: no acceleration either way, the
+edge between slowing down and speeding up. -/
+theorem acceleration_sign_balance_point :
+    accelerationSignUnits 60 30 = 0 ∧ ¬ universeAccelerates 60 30 := by
+  unfold accelerationSignUnits universeAccelerates
+  decide
+
+/-- The universe accelerates exactly when the sign is
+positive: the predicate and the sign of the balance say
+the same thing, for every pair of densities. -/
+theorem acceleration_iff_sign_positive
+    (matterDensity darkEnergyDensity : Nat) :
+    universeAccelerates matterDensity darkEnergyDensity
+      ↔ 0 < accelerationSignUnits matterDensity darkEnergyDensity := by
+  unfold universeAccelerates accelerationSignUnits
+  omega
+
+/-- More dark energy never lowers the sign at a fixed
+matter density: adding dark energy only pushes the
+expansion harder. -/
+theorem acceleration_sign_mono_dark_energy
+    (matterDensity a b : Nat) (h : a ≤ b) :
+    accelerationSignUnits matterDensity a
+      ≤ accelerationSignUnits matterDensity b := by
+  unfold accelerationSignUnits
+  omega
+
+/-- Scaling both densities by two doubles the sign: the
+balance is a difference of shares, so a universe with
+twice the densities in the same mix has twice the
+balance, and the same acceleration direction. -/
+theorem acceleration_sign_double_scale
+    (matterDensity darkEnergyDensity : Nat) :
+    accelerationSignUnits (2 * matterDensity) (2 * darkEnergyDensity)
+      = 2 * accelerationSignUnits matterDensity darkEnergyDensity := by
+  unfold accelerationSignUnits
+  omega
 
 end Astronomy.Core
