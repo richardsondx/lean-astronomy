@@ -120,6 +120,27 @@ The rules, in the order of the coverage map:
     star it blocks the fraction of the starlight given by
     the square of the ratio of the planet radius to the
     star radius.
+31. Radial velocity wobble amplitude: a planet and its star
+    orbit their shared centre of mass, so the star wobbles
+    with an amplitude set by momentum balance: the star mass
+    times the wobble speed equals the planet mass times the
+    planet orbital speed. A heavier planet, or a lighter
+    star, makes the star wobble more.
+32. Habitable zone distance range: a star's habitable zone,
+    where a planet's surface can hold liquid water, sits
+    further out for a brighter star. Both edges scale with
+    the square root of the luminosity: for the Sun the zone
+    runs from about 0.95 to about 1.37 astronomical units.
+33. Direct imaging contrast: a directly imaged planet
+    shines by reflected starlight, so the planet to star
+    brightness contrast falls with the square of the orbital
+    distance and grows with the square of the planet radius,
+    the planet disk over the orbit scale.
+34. Atmosphere signal in a transit: a planet's atmosphere
+    adds a thin ring to the blocking disk, so the extra
+    transit depth is the area of the ring, the square of the
+    radius plus the atmosphere height minus the square of
+    the radius alone, over the star disk.
 -/
 
 namespace Astronomy.Core
@@ -1776,6 +1797,312 @@ in this rounded schema: radius 5 against radius 5 gives
 10000 basis points, the whole disk. -/
 theorem transit_depth_equal_radii :
     transitDepthBasisPoints 5 5 = 10000 := by
+  decide
+
+/-! ## Problem 31: radial velocity wobble amplitude -/
+
+/-- The radial velocity wobble amplitude of a star, in
+metres per second, from momentum balance around the shared
+centre of mass: the star mass times the wobble speed equals
+the planet mass times the planet orbital speed, so the
+amplitude is the planet mass times the planet speed over
+the star mass. The masses are in the same units and the
+planet speed is in metres per second. -/
+def radialVelocityAmplitude
+    (planetMass starMass planetSpeed : Nat) : Nat :=
+  planetMass * planetSpeed / starMass
+
+/-- Jupiter and the Sun, in rounded units: a planet of one
+Jupiter mass orbiting at 13000 metres per second around a
+star of 1000 Jupiter masses makes the star wobble at 13
+metres per second. This is the signal that radial velocity
+surveys measure. -/
+theorem radial_velocity_jupiter_sun :
+    radialVelocityAmplitude 1 1000 13000 = 13 := by
+  decide
+
+/-- A planet of two Jupiter masses at the same speed around
+the same star doubles the wobble, to 26 metres per second:
+the amplitude grows in proportion to the planet mass. -/
+theorem radial_velocity_two_jupiters :
+    radialVelocityAmplitude 2 1000 13000
+      = 2 * radialVelocityAmplitude 1 1000 13000 := by
+  decide
+
+/-- The momentum balance itself, for the Jupiter and Sun
+case: the star mass times the wobble speed, 1000 times 13,
+equals the planet mass times the planet speed, 13000. -/
+theorem radial_velocity_momentum_balance :
+    1000 * radialVelocityAmplitude 1 1000 13000
+      = 1 * 13000 := by
+  decide
+
+/-- No planet, no wobble, at any star mass that is not zero
+and any planet speed. -/
+theorem radial_velocity_zero_planet (starMass planetSpeed : Nat) :
+    radialVelocityAmplitude 0 (starMass + 1) planetSpeed = 0 := by
+  simp [radialVelocityAmplitude]
+
+/-- A planet that does not move drags nothing with it: a
+zero orbital speed gives a zero wobble at any masses where
+the star mass is not zero. -/
+theorem radial_velocity_zero_speed (planetMass starMass : Nat) :
+    radialVelocityAmplitude planetMass (starMass + 1) 0 = 0 := by
+  simp [radialVelocityAmplitude]
+
+/-- A heavier planet never makes the star wobble less, at
+the same star mass and planet speed. -/
+theorem radial_velocity_mono_planet (a b starMass planetSpeed : Nat)
+    (h : a ≤ b) :
+    radialVelocityAmplitude a starMass planetSpeed
+      ≤ radialVelocityAmplitude b starMass planetSpeed := by
+  unfold radialVelocityAmplitude
+  exact Nat.div_le_div_right (Nat.mul_le_mul_right planetSpeed h)
+
+/-- A lighter star wobbles more: the same Jupiter around a
+star of 500 Jupiter masses wobbles at 26 metres per second,
+twice the wobble around the 1000 mass star. -/
+theorem radial_velocity_lighter_star :
+    radialVelocityAmplitude 1 500 13000
+      = 2 * radialVelocityAmplitude 1 1000 13000 := by
+  decide
+
+/-! ## Problem 32: habitable zone distance range -/
+
+/-- The inner edge of the habitable zone, in hundredths of
+an astronomical unit, for a star whose square root of
+luminosity, in solar units, is given in hundredths. For the
+Sun that input is 100 and the inner edge is 95 hundredths,
+0.95 astronomical units: the edges scale with the square
+root of the luminosity. -/
+def habitableZoneInnerHundredths (sqrtLumHundredths : Nat) : Nat :=
+  95 * sqrtLumHundredths / 100
+
+/-- The outer edge of the habitable zone, in hundredths of
+an astronomical unit, on the same input as the inner edge.
+For the Sun the outer edge is 137 hundredths, 1.37
+astronomical units. -/
+def habitableZoneOuterHundredths (sqrtLumHundredths : Nat) : Nat :=
+  137 * sqrtLumHundredths / 100
+
+/-- A distance sits in the habitable zone when it reaches
+the inner edge and does not pass the outer edge. -/
+def inHabitableZone (distanceHundredths sqrtLumHundredths : Nat) : Prop :=
+  habitableZoneInnerHundredths sqrtLumHundredths ≤ distanceHundredths ∧
+    distanceHundredths ≤ habitableZoneOuterHundredths sqrtLumHundredths
+
+/-- For the Sun the zone runs from 95 to 137 hundredths of
+an astronomical unit. -/
+theorem habitable_zone_sun_edges :
+    habitableZoneInnerHundredths 100 = 95 ∧
+    habitableZoneOuterHundredths 100 = 137 := by
+  decide
+
+/-- The Earth, at 100 hundredths of an astronomical unit
+from the Sun, sits in the Sun's habitable zone. -/
+theorem habitable_zone_earth_in_zone : inHabitableZone 100 100 := by
+  unfold inHabitableZone habitableZoneInnerHundredths
+    habitableZoneOuterHundredths
+  decide
+
+/-- Venus, at 72 hundredths, is inside the inner edge: too
+close to the Sun for the zone. -/
+theorem habitable_zone_venus_too_close : ¬ inHabitableZone 72 100 := by
+  unfold inHabitableZone habitableZoneInnerHundredths
+    habitableZoneOuterHundredths
+  decide
+
+/-- Mars, at 152 hundredths, is past the outer edge: too
+far from the Sun for the zone in this rounded table. -/
+theorem habitable_zone_mars_too_far : ¬ inHabitableZone 152 100 := by
+  unfold inHabitableZone habitableZoneInnerHundredths
+    habitableZoneOuterHundredths
+  decide
+
+/-- A star of four times the Sun's luminosity has a square
+root of luminosity of 200 hundredths, so its zone runs from
+190 to 274 hundredths, and a planet at 200 hundredths sits
+in it: a brighter star pushes the zone out. -/
+theorem habitable_zone_brighter_star :
+    habitableZoneInnerHundredths 200 = 190 ∧
+    habitableZoneOuterHundredths 200 = 274 ∧
+    inHabitableZone 200 200 := by
+  unfold inHabitableZone habitableZoneInnerHundredths
+    habitableZoneOuterHundredths
+  decide
+
+/-- The inner edge never passes the outer edge, at any
+luminosity: the zone is never inside out. -/
+theorem habitable_zone_inner_le_outer (sqrtLumHundredths : Nat) :
+    habitableZoneInnerHundredths sqrtLumHundredths
+      ≤ habitableZoneOuterHundredths sqrtLumHundredths := by
+  unfold habitableZoneInnerHundredths habitableZoneOuterHundredths
+  exact Nat.div_le_div_right
+    (Nat.mul_le_mul_right sqrtLumHundredths (by decide))
+
+/-- A brighter star never moves either edge inwards: both
+edges grow, or stay, as the square root of luminosity
+grows. -/
+theorem habitable_zone_mono (a b : Nat) (h : a ≤ b) :
+    habitableZoneInnerHundredths a ≤ habitableZoneInnerHundredths b ∧
+    habitableZoneOuterHundredths a ≤ habitableZoneOuterHundredths b := by
+  unfold habitableZoneInnerHundredths habitableZoneOuterHundredths
+  constructor
+  · exact Nat.div_le_div_right (Nat.mul_le_mul_left 95 h)
+  · exact Nat.div_le_div_right (Nat.mul_le_mul_left 137 h)
+
+/-- A star with no luminosity has no zone: both edges are
+zero. -/
+theorem habitable_zone_zero_luminosity :
+    habitableZoneInnerHundredths 0 = 0 ∧
+    habitableZoneOuterHundredths 0 = 0 := by
+  decide
+
+/-! ## Problem 33: direct imaging contrast -/
+
+/-- The direct imaging contrast, in parts per million of
+the star brightness, for a planet of the given radius at
+the given orbital distance, in the same units, with the
+reflected light factors set to one in this rounded schema.
+The contrast is the planet radius squared times a million
+over the orbital distance squared: the planet disk over
+the orbit scale, an inverse square rule in the distance. -/
+def directImagingContrastPpm (planetRadius orbitalDistance : Nat) : Nat :=
+  planetRadius ^ 2 * 1000000 / orbitalDistance ^ 2
+
+/-- A planet of radius 1 at a distance of 100 blocks and
+reflects on the scale of 100 parts per million: one squared
+times a million over 100 squared. -/
+theorem direct_imaging_contrast_earth_scale :
+    directImagingContrastPpm 1 100 = 100 := by
+  decide
+
+/-- A planet of radius 10 at the same distance has a
+contrast of 10000 parts per million, one percent: ten times
+the radius gives a hundred times the contrast. -/
+theorem direct_imaging_contrast_large_planet :
+    directImagingContrastPpm 10 100 = 10000 ∧
+    directImagingContrastPpm 10 100
+      = 100 * directImagingContrastPpm 1 100 := by
+  decide
+
+/-- A planet of radius 2 at a distance of 10 has a contrast
+of 40000 parts per million: 4 times a million over 100. -/
+theorem direct_imaging_contrast_two_over_ten :
+    directImagingContrastPpm 2 10 = 40000 := by
+  decide
+
+/-- A planet of no radius has no disk and no contrast, at
+any orbital distance that is not zero. -/
+theorem direct_imaging_contrast_zero_planet (orbitalDistance : Nat) :
+    directImagingContrastPpm 0 (orbitalDistance + 1) = 0 := by
+  simp [directImagingContrastPpm]
+
+/-- A bigger planet never has a smaller contrast at the
+same distance: the contrast never falls as the planet
+radius grows. -/
+theorem direct_imaging_contrast_mono_planet
+    (a b orbitalDistance : Nat) (h : a ≤ b) :
+    directImagingContrastPpm a orbitalDistance
+      ≤ directImagingContrastPpm b orbitalDistance := by
+  unfold directImagingContrastPpm
+  have hpow : a ^ 2 ≤ b ^ 2 := Nat.pow_le_pow_left h 2
+  have hmul : a ^ 2 * 1000000 ≤ b ^ 2 * 1000000 :=
+    Nat.mul_le_mul_right 1000000 hpow
+  exact Nat.div_le_div_right hmul
+
+/-- Doubling the distance quarters the contrast: a planet
+of radius 1 at a distance of 200 has a contrast of 25 parts
+per million, a quarter of the 100 at a distance of 100.
+This is the inverse square part of the rule. -/
+theorem direct_imaging_contrast_double_distance_quarter :
+    directImagingContrastPpm 1 200 = 25 ∧
+    directImagingContrastPpm 1 100
+      = 4 * directImagingContrastPpm 1 200 := by
+  decide
+
+/-- A planet as wide as its orbital distance would match
+the star in this rounded schema: radius 5 at distance 5
+gives a million parts per million, the whole brightness. -/
+theorem direct_imaging_contrast_equal_scales :
+    directImagingContrastPpm 5 5 = 1000000 := by
+  decide
+
+/-! ## Problem 34: atmosphere signal in a transit -/
+
+/-- The atmosphere signal in a transit, in basis points
+(hundredths of a percent of the starlight), for a planet
+radius, an atmosphere height and a star radius in the same
+units. The atmosphere adds a ring round the planet disk,
+so the signal is the ring area, the square of the radius
+plus the height minus the square of the radius alone,
+times 10000 over the star radius squared. -/
+def atmosphereSignalBasisPoints
+    (planetRadius atmosphereHeight starRadius : Nat) : Nat :=
+  ((planetRadius + atmosphereHeight) ^ 2 - planetRadius ^ 2) * 10000
+    / starRadius ^ 2
+
+/-- A planet of radius 10 with an atmosphere of height 1
+crossing a star of radius 100 gives a signal of 21 basis
+points: the ring area is 121 minus 100, and 21 times 10000
+over 10000 is 21. The bare planet depth at these radii is
+100 basis points, so the thin ring adds a fifth again. -/
+theorem atmosphere_signal_thin_ring :
+    atmosphereSignalBasisPoints 10 1 100 = 21 := by
+  decide
+
+/-- A thicker atmosphere gives a bigger signal: a height
+of 2 at the same radii gives 44 basis points, 144 minus
+100, more than twice the height 1 signal. -/
+theorem atmosphere_signal_thicker_ring :
+    atmosphereSignalBasisPoints 10 2 100 = 44 ∧
+    atmosphereSignalBasisPoints 10 1 100
+      < atmosphereSignalBasisPoints 10 2 100 := by
+  decide
+
+/-- A planet of radius 5 with an atmosphere of height 5
+crossing a star of radius 10 gives a signal of 7500 basis
+points: the ring area is 100 minus 25, and 75 times 10000
+over 100 is 7500. -/
+theorem atmosphere_signal_large :
+    atmosphereSignalBasisPoints 5 5 10 = 7500 := by
+  decide
+
+/-- No atmosphere, no signal: a height of zero leaves the
+ring empty, at any planet and star radius. -/
+theorem atmosphere_signal_zero_height (planetRadius starRadius : Nat) :
+    atmosphereSignalBasisPoints planetRadius 0 starRadius = 0 := by
+  simp [atmosphereSignalBasisPoints]
+
+/-- A thicker atmosphere never gives a smaller signal, at
+the same planet and star radii: the ring only grows as the
+height grows. -/
+theorem atmosphere_signal_mono_height
+    (planetRadius a b starRadius : Nat) (h : a ≤ b) :
+    atmosphereSignalBasisPoints planetRadius a starRadius
+      ≤ atmosphereSignalBasisPoints planetRadius b starRadius := by
+  unfold atmosphereSignalBasisPoints
+  have hadd : planetRadius + a ≤ planetRadius + b :=
+    Nat.add_le_add_left h planetRadius
+  have hpow : (planetRadius + a) ^ 2 ≤ (planetRadius + b) ^ 2 :=
+    Nat.pow_le_pow_left hadd 2
+  have hsub : (planetRadius + a) ^ 2 - planetRadius ^ 2
+      ≤ (planetRadius + b) ^ 2 - planetRadius ^ 2 :=
+    Nat.sub_le_sub_right hpow (planetRadius ^ 2)
+  have hmul : ((planetRadius + a) ^ 2 - planetRadius ^ 2) * 10000
+      ≤ ((planetRadius + b) ^ 2 - planetRadius ^ 2) * 10000 :=
+    Nat.mul_le_mul_right 10000 hsub
+  exact Nat.div_le_div_right hmul
+
+/-- The signal is the extra depth over the bare planet:
+for the thin ring case the effective radius 11 depth is
+121 basis points, the bare radius 10 depth is 100, and the
+difference is the 21 basis point signal. -/
+theorem atmosphere_signal_is_extra_depth :
+    transitDepthBasisPoints 11 100 = 121 ∧
+    transitDepthBasisPoints 10 100 = 100 ∧
+    transitDepthBasisPoints 11 100 - transitDepthBasisPoints 10 100
+      = atmosphereSignalBasisPoints 10 1 100 := by
   decide
 
 end Astronomy.Core
