@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-astronomy.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 25. Other Lean work covers 3. Neither covers (the gap) 22. Total 50.
+Counts: Science in Lean covers 29. Other Lean work covers 3. Neither covers (the gap) 18. Total 50.
 
 ## Coordinates and time (7)
 
@@ -50,15 +50,15 @@ Counts: Science in Lean covers 25. Other Lean work covers 3. Neither covers (the
 | 24 | Hydrostatic balance in a star | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave6, hydrostaticBalanceHolds, hydrostatic_example, hydrostatic_smaller_radius, hydrostatic_double_density, hydrostatic_zero_density, hydrostatic_zero_gravity, hydrostatic_family, hydrostatic_weight_balance |
 | 25 | Proton-proton chain order | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave6, PPStep, ppStepIndex, ppRuns, ppProtonsInPerRun, ppProtonsOutPerRun, ppPositronsOutPerRun, ppHelium4OutPerRun, ppTotal, pp_chain_order, pp_protons_consumed, pp_protons_returned, pp_net_protons, pp_helium4_made, pp_positrons_made, pp_chain_net_reaction |
 | 26 | Star lifetime from mass | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave6, solarLifetimeYears, starLifetimeHolds, star_lifetime_sun, star_lifetime_two_solar, star_lifetime_five_solar, star_lifetime_ten_solar, star_lifetime_double_mass_quarters, star_lifetime_heavier_shorter, star_lifetime_positive, star_lifetime_mass_positive |
-| 27 | White dwarf mass limit, Chandrasekhar | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 28 | Supernova types from spectra | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 29 | Sunspot cycle period | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 27 | White dwarf mass limit, Chandrasekhar | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave7, chandrasekharLimitHundredths, whiteDwarfBelowLimit, chandrasekhar_limit_value, white_dwarf_sun_mass_below, white_dwarf_at_limit, white_dwarf_two_solar_not_below, white_dwarf_just_over_not_below, white_dwarf_below_limit_bound, white_dwarf_below_mono, white_dwarf_over_mono |
+| 28 | Supernova types from spectra | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave7, SupernovaType, classifySupernova, supernova_hydrogen_is_II, supernova_silicon_is_Ia, supernova_helium_is_Ib, supernova_plain_is_Ic, supernova_hydrogen_beats_silicon, supernova_classification_total, supernova_Ia_no_hydrogen |
+| 29 | Sunspot cycle period | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave7, sunspotPeriodYears, sunspotMaximumYear, sunspot_period_value, sunspot_maximum_zero, sunspot_maximum_next, sunspot_maxima_2000, sunspot_maximum_spacing, sunspot_maximum_mono, sunspot_ten_cycles |
 
 ## Exoplanets (7)
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 30 | Transit depth from radii | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 30 | Transit depth from radii | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave7, transitDepthBasisPoints, transit_depth_earth_sun, transit_depth_jupiter_sun, transit_depth_two_over_ten, transit_depth_zero_planet, transit_depth_mono_planet, transit_depth_jupiter_hundred_earth, transit_depth_equal_radii |
 | 31 | Radial velocity wobble amplitude | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 32 | Habitable zone distance range | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 33 | Direct imaging contrast | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
