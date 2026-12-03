@@ -105,6 +105,21 @@ The rules, in the order of the coverage map:
     lifetime times the mass squared, in solar units, equals
     the Sun's lifetime of ten billion years: a heavier star
     lives a much shorter life.
+27. White dwarf mass limit, Chandrasekhar: a white dwarf
+    held up by electron pressure can support at most about
+    1.44 solar masses. A white dwarf at or below that limit
+    is stable, and one above it is not.
+28. Supernova types from spectra: the spectrum sorts a
+    supernova. Hydrogen lines mean type II. With no hydrogen,
+    silicon lines mean type Ia, helium lines mean type Ib,
+    and neither silicon nor helium means type Ic.
+29. Sunspot cycle period: sunspot numbers rise and fall
+    with a period of about 11 years, the Schwabe cycle, so
+    successive maxima sit about 11 years apart.
+30. Transit depth from radii: when a planet crosses its
+    star it blocks the fraction of the starlight given by
+    the square of the ratio of the planet radius to the
+    star radius.
 -/
 
 namespace Astronomy.Core
@@ -1503,5 +1518,264 @@ theorem star_lifetime_mass_positive (lifetimeYears massSolar : Nat)
   · subst hm
     simp [starLifetimeHolds, solarLifetimeYears] at h
   · omega
+
+/-! ## Problem 27: white dwarf mass limit, Chandrasekhar -/
+
+/-- The Chandrasekhar limit, in hundredths of a solar mass:
+144, that is 1.44 solar masses. A white dwarf held up by
+electron pressure cannot support more mass than this. -/
+def chandrasekharLimitHundredths : Nat := 144
+
+/-- A white dwarf mass, in hundredths of a solar mass, is
+at or below the Chandrasekhar limit when it does not exceed
+144 hundredths. -/
+def whiteDwarfBelowLimit (massHundredths : Nat) : Prop :=
+  massHundredths ≤ chandrasekharLimitHundredths
+
+/-- The limit itself is 144 hundredths of a solar mass. -/
+theorem chandrasekhar_limit_value :
+    chandrasekharLimitHundredths = 144 := by
+  decide
+
+/-- A white dwarf of one solar mass, 100 hundredths, sits
+below the limit: it is stable. -/
+theorem white_dwarf_sun_mass_below : whiteDwarfBelowLimit 100 := by
+  unfold whiteDwarfBelowLimit chandrasekharLimitHundredths
+  decide
+
+/-- A white dwarf exactly at the limit still sits below it:
+144 hundredths does not exceed 144 hundredths. -/
+theorem white_dwarf_at_limit : whiteDwarfBelowLimit 144 := by
+  unfold whiteDwarfBelowLimit chandrasekharLimitHundredths
+  decide
+
+/-- A white dwarf of two solar masses, 200 hundredths, is
+above the limit: electron pressure cannot hold it up. -/
+theorem white_dwarf_two_solar_not_below :
+    ¬ whiteDwarfBelowLimit 200 := by
+  unfold whiteDwarfBelowLimit chandrasekharLimitHundredths
+  decide
+
+/-- One hundredth over the limit is already too much: 145
+hundredths is not below the limit. -/
+theorem white_dwarf_just_over_not_below :
+    ¬ whiteDwarfBelowLimit 145 := by
+  unfold whiteDwarfBelowLimit chandrasekharLimitHundredths
+  decide
+
+/-- Below the limit means at most 144 hundredths: the
+predicate is exactly the bound it states. -/
+theorem white_dwarf_below_limit_bound (massHundredths : Nat)
+    (h : whiteDwarfBelowLimit massHundredths) :
+    massHundredths ≤ 144 := by
+  exact h
+
+/-- A lighter white dwarf than a stable one is stable too:
+below the limit is preserved when the mass falls. -/
+theorem white_dwarf_below_mono (a b : Nat) (hab : a ≤ b)
+    (h : whiteDwarfBelowLimit b) : whiteDwarfBelowLimit a := by
+  unfold whiteDwarfBelowLimit at h ⊢
+  omega
+
+/-- Above the limit stays above it when the mass grows: if
+a mass is not below the limit, no heavier mass is either. -/
+theorem white_dwarf_over_mono (a b : Nat) (hab : a ≤ b)
+    (h : ¬ whiteDwarfBelowLimit a) : ¬ whiteDwarfBelowLimit b := by
+  intro hb
+  exact h (white_dwarf_below_mono a b hab hb)
+
+/-! ## Problem 28: supernova types from spectra -/
+
+/-- The supernova types sorted by spectrum. Type II shows
+hydrogen. Type I shows no hydrogen: Ia shows silicon, Ib
+shows helium without silicon, and Ic shows neither. -/
+inductive SupernovaType where
+  | Ia | Ib | Ic | II
+  deriving DecidableEq, Repr
+
+/-- The spectral classification rule. Hydrogen lines give
+type II at once. With no hydrogen, silicon lines give type
+Ia, helium lines give type Ib, and no silicon or helium
+gives type Ic. -/
+def classifySupernova
+    (hasHydrogen hasSilicon hasHelium : Bool) : SupernovaType :=
+  if hasHydrogen then .II
+  else if hasSilicon then .Ia
+  else if hasHelium then .Ib
+  else .Ic
+
+/-- A spectrum with hydrogen lines is a type II supernova,
+whatever else it shows. -/
+theorem supernova_hydrogen_is_II (hasSilicon hasHelium : Bool) :
+    classifySupernova true hasSilicon hasHelium = .II := by
+  simp [classifySupernova]
+
+/-- No hydrogen and silicon lines: a type Ia supernova,
+whatever the helium shows. -/
+theorem supernova_silicon_is_Ia (hasHelium : Bool) :
+    classifySupernova false true hasHelium = .Ia := by
+  simp [classifySupernova]
+
+/-- No hydrogen, no silicon and helium lines: a type Ib
+supernova. -/
+theorem supernova_helium_is_Ib :
+    classifySupernova false false true = .Ib := by
+  decide
+
+/-- No hydrogen, no silicon and no helium: a type Ic
+supernova. -/
+theorem supernova_plain_is_Ic :
+    classifySupernova false false false = .Ic := by
+  decide
+
+/-- Hydrogen decides first: a spectrum with hydrogen and
+silicon is still type II, not type Ia. -/
+theorem supernova_hydrogen_beats_silicon :
+    classifySupernova true true true = .II := by
+  decide
+
+/-- Every spectrum lands in one of the four types: the
+classification is total, with no spectrum left over. -/
+theorem supernova_classification_total
+    (hasHydrogen hasSilicon hasHelium : Bool) :
+    classifySupernova hasHydrogen hasSilicon hasHelium = .II ∨
+    classifySupernova hasHydrogen hasSilicon hasHelium = .Ia ∨
+    classifySupernova hasHydrogen hasSilicon hasHelium = .Ib ∨
+    classifySupernova hasHydrogen hasSilicon hasHelium = .Ic := by
+  cases hasHydrogen <;> cases hasSilicon <;> cases hasHelium <;>
+    simp [classifySupernova]
+
+/-- A type Ia result means there was no hydrogen: if the
+rule gives Ia, the hydrogen input was false. -/
+theorem supernova_Ia_no_hydrogen
+    (hasHydrogen hasSilicon hasHelium : Bool)
+    (h : classifySupernova hasHydrogen hasSilicon hasHelium = .Ia) :
+    hasHydrogen = false := by
+  cases hasHydrogen with
+  | false => rfl
+  | true =>
+    simp [classifySupernova] at h
+
+/-! ## Problem 29: sunspot cycle period -/
+
+/-- The sunspot cycle period, in years: 11, the rounded
+Schwabe cycle length. -/
+def sunspotPeriodYears : Nat := 11
+
+/-- The year of the n-th sunspot maximum after a first
+maximum: the first maximum year plus n cycle periods. -/
+def sunspotMaximumYear (firstMaximumYear cycles : Nat) : Nat :=
+  firstMaximumYear + cycles * sunspotPeriodYears
+
+/-- The period is 11 years. -/
+theorem sunspot_period_value : sunspotPeriodYears = 11 := by
+  decide
+
+/-- The zeroth maximum is the first maximum itself. -/
+theorem sunspot_maximum_zero (firstMaximumYear : Nat) :
+    sunspotMaximumYear firstMaximumYear 0 = firstMaximumYear := by
+  simp [sunspotMaximumYear]
+
+/-- Each next maximum is exactly one period, 11 years,
+after the one before. -/
+theorem sunspot_maximum_next (firstMaximumYear n : Nat) :
+    sunspotMaximumYear firstMaximumYear (n + 1)
+      = sunspotMaximumYear firstMaximumYear n + sunspotPeriodYears := by
+  unfold sunspotMaximumYear sunspotPeriodYears
+  rw [Nat.add_mul, Nat.one_mul, Nat.add_assoc]
+
+/-- A first maximum in 2000 is followed by maxima in 2011
+and 2022: 2000 plus 11, and 2000 plus twice 11. -/
+theorem sunspot_maxima_2000 :
+    sunspotMaximumYear 2000 1 = 2011 ∧
+    sunspotMaximumYear 2000 2 = 2022 := by
+  decide
+
+/-- Successive maxima are 11 years apart, wherever the
+cycle count starts. -/
+theorem sunspot_maximum_spacing (firstMaximumYear n : Nat) :
+    sunspotMaximumYear firstMaximumYear (n + 1)
+      - sunspotMaximumYear firstMaximumYear n = 11 := by
+  unfold sunspotMaximumYear sunspotPeriodYears
+  omega
+
+/-- A later cycle count never gives an earlier maximum
+year at a fixed first maximum. -/
+theorem sunspot_maximum_mono (firstMaximumYear a b : Nat) (h : a ≤ b) :
+    sunspotMaximumYear firstMaximumYear a
+      ≤ sunspotMaximumYear firstMaximumYear b := by
+  unfold sunspotMaximumYear sunspotPeriodYears
+  have h2 : a * 11 ≤ b * 11 := Nat.mul_le_mul_right 11 h
+  omega
+
+/-- Ten cycles span 110 years: a first maximum in 2000 is
+followed ten cycles later by a maximum in 2110. -/
+theorem sunspot_ten_cycles : sunspotMaximumYear 2000 10 = 2110 := by
+  decide
+
+/-! ## Problem 30: transit depth from radii -/
+
+/-- The transit depth, in basis points (hundredths of a
+percent of the starlight blocked), for a planet radius and
+a star radius in the same units. The blocked fraction is
+the planet area over the star area, the square of the
+radius ratio, so the depth is the planet radius squared
+times 10000 over the star radius squared. -/
+def transitDepthBasisPoints (planetRadius starRadius : Nat) : Nat :=
+  planetRadius ^ 2 * 10000 / starRadius ^ 2
+
+/-- An Earth size planet, radius 1, crossing a Sun size
+star, radius 100 in the same units, blocks 1 basis point:
+one hundredth of a percent of the light, the Earth transit
+depth. -/
+theorem transit_depth_earth_sun :
+    transitDepthBasisPoints 1 100 = 1 := by
+  decide
+
+/-- A Jupiter size planet, radius 10, crossing the same
+star blocks 100 basis points, one percent of the light:
+ten times the radius gives a hundred times the depth. -/
+theorem transit_depth_jupiter_sun :
+    transitDepthBasisPoints 10 100 = 100 := by
+  decide
+
+/-- A planet of radius 2 crossing a star of radius 10
+blocks 400 basis points: 4 times 10000 over 100. -/
+theorem transit_depth_two_over_ten :
+    transitDepthBasisPoints 2 10 = 400 := by
+  decide
+
+/-- A planet of no radius blocks no light, at any star
+radius that is not zero. -/
+theorem transit_depth_zero_planet (starRadius : Nat) :
+    transitDepthBasisPoints 0 (starRadius + 1) = 0 := by
+  simp [transitDepthBasisPoints]
+
+/-- A bigger planet never blocks less light crossing the
+same star: the depth never falls as the planet radius
+grows. -/
+theorem transit_depth_mono_planet (a b starRadius : Nat)
+    (h : a ≤ b) :
+    transitDepthBasisPoints a starRadius
+      ≤ transitDepthBasisPoints b starRadius := by
+  unfold transitDepthBasisPoints
+  have hpow : a ^ 2 ≤ b ^ 2 := Nat.pow_le_pow_left h 2
+  have hmul : a ^ 2 * 10000 ≤ b ^ 2 * 10000 :=
+    Nat.mul_le_mul_right 10000 hpow
+  exact Nat.div_le_div_right hmul
+
+/-- The Jupiter depth is exactly a hundred times the Earth
+depth against the same star: the square law in numbers. -/
+theorem transit_depth_jupiter_hundred_earth :
+    transitDepthBasisPoints 10 100
+      = 100 * transitDepthBasisPoints 1 100 := by
+  decide
+
+/-- A planet as wide as its star would block all the light
+in this rounded schema: radius 5 against radius 5 gives
+10000 basis points, the whole disk. -/
+theorem transit_depth_equal_radii :
+    transitDepthBasisPoints 5 5 = 10000 := by
+  decide
 
 end Astronomy.Core
