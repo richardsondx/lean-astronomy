@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-astronomy.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 37. Other Lean work covers 3. Neither covers (the gap) 10. Total 50.
+Counts: Science in Lean covers 41. Other Lean work covers 3. Neither covers (the gap) 6. Total 50.
 
 ## Coordinates and time (7)
 
@@ -72,10 +72,10 @@ Counts: Science in Lean covers 37. Other Lean work covers 3. Neither covers (the
 |---|---|---|---|
 | 37 | Galaxy rotation curve flatness | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave9, flatRotationSpeed, rotation_speed_one_unit, rotation_speed_ten_units, rotation_speed_zero_radius, rotation_speed_flat_beyond_one, rotation_speed_flat_between, rotation_speed_mono, rotation_speed_double_flat_value |
 | 38 | Spiral arm pattern speed | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave9, patternAngleDeg, patternPeriodYears, pattern_angle_half_turn, pattern_period_eighteen, pattern_angle_zero_years, pattern_angle_zero_speed, pattern_angle_mono, pattern_angle_add_years, patternDrift, pattern_drift_corotation, pattern_drift_inside_corotation, pattern_drift_outside_corotation, pattern_drift_zero_iff_corotation |
-| 39 | Star formation rate from light | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 40 | Galaxy cluster mass from motions, virial rule | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 41 | Black hole mass from an orbit | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 42 | Globular cluster age order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 39 | Star formation rate from light | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-03, starFormationRate, star_formation_rate_example, star_formation_rate_small_galaxy, star_formation_rate_zero_light, star_formation_rate_zero_rate, star_formation_rate_mono, star_formation_rate_double_light, star_formation_rate_add_light |
+| 40 | Galaxy cluster mass from motions, virial rule | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-03, virialMass, virialMassHolds, virial_mass_example, virial_mass_holds_example, virial_mass_spread_three, virial_mass_zero_spread, virial_mass_zero_radius, virial_mass_family, virial_mass_mono_spread, virial_mass_double_radius |
+| 41 | Black hole mass from an orbit | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-03, blackHoleMassHolds, black_hole_mass_example, black_hole_mass_wider_orbit, black_hole_mass_unit_period, black_hole_mass_zero_radius, black_hole_mass_family, black_hole_mass_unit_period_iff, black_hole_mass_mono_radius |
+| 42 | Globular cluster age order | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-03, GlobularCluster, globularAgeGyr, globular_m4_younger_than_tuc47, globular_tuc47_younger_than_omegaCen, globular_omegaCen_younger_than_ngc6397, globular_age_order, globular_age_old_and_oldest, globular_ngc6397_oldest, globular_age_ten_only_m4 |
 | 43 | Galactic halo shape | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 
 ## Cosmology and transients (7)

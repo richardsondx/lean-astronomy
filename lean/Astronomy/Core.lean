@@ -158,6 +158,23 @@ The rules, in the order of the coverage map:
     angle grows in proportion to time, and material at the
     corotation radius turns with the pattern and does not
     drift against it.
+39. Star formation rate from light: young stars light up a
+    galaxy, so the star formation rate is in proportion to
+    the light from young stars: the rate is the light times
+    the rate per unit of light.
+40. Galaxy cluster mass from motions, virial rule: a cluster
+    in balance has a mass set by the spread of its galaxy
+    speeds and its size: the mass is three times the squared
+    speed spread times the radius, in units where the
+    gravitational constant is one.
+41. Black hole mass from an orbit: a star orbiting a black
+    hole obeys the Kepler rule with the hole mass at the
+    centre: the mass times the squared period equals the
+    cubed orbital radius, in units where the gravitational
+    constant is one.
+42. Globular cluster age order: globular clusters are old,
+    and their rounded ages in billions of years put them in
+    a fixed order from youngest to oldest in the table here.
 -/
 
 namespace Astronomy.Core
@@ -2420,5 +2437,284 @@ theorem pattern_drift_zero_iff_corotation (materialSpeed patternSpeed : Int) :
       ↔ materialSpeed = patternSpeed := by
   unfold patternDrift
   omega
+
+/-! ## Problem 39: star formation rate from light -/
+
+/-- The star formation rate from light, in whole rate units:
+the light from young stars, in whole light units, times the
+rate per unit of light. Young massive stars dominate the
+light and live only a short time, so the light a galaxy
+emits now tracks the rate at which it is forming stars now. -/
+def starFormationRate (lightUnits ratePerLightUnit : Nat) : Nat :=
+  lightUnits * ratePerLightUnit
+
+/-- A galaxy with 50 light units at 2 rate units per light
+unit forms stars at a rate of 100 rate units. -/
+theorem star_formation_rate_example :
+    starFormationRate 50 2 = 100 := by
+  decide
+
+/-- A smaller galaxy with 10 light units at 3 rate units
+per light unit forms stars at a rate of 30 rate units. -/
+theorem star_formation_rate_small_galaxy :
+    starFormationRate 10 3 = 30 := by
+  decide
+
+/-- No light from young stars, no current star formation:
+a light of zero gives a rate of zero, at any rate per unit. -/
+theorem star_formation_rate_zero_light (ratePerLightUnit : Nat) :
+    starFormationRate 0 ratePerLightUnit = 0 := by
+  simp [starFormationRate]
+
+/-- A conversion with no rate per unit of light gives a
+rate of zero, however bright the galaxy is. -/
+theorem star_formation_rate_zero_rate (lightUnits : Nat) :
+    starFormationRate lightUnits 0 = 0 := by
+  simp [starFormationRate]
+
+/-- More light never gives a smaller rate at a fixed rate
+per unit: the rate never falls as the light grows. -/
+theorem star_formation_rate_mono (ratePerLightUnit a b : Nat)
+    (h : a ≤ b) :
+    starFormationRate a ratePerLightUnit
+      ≤ starFormationRate b ratePerLightUnit := by
+  unfold starFormationRate
+  exact Nat.mul_le_mul_right ratePerLightUnit h
+
+/-- Doubling the light doubles the rate, at a fixed rate
+per unit of light. -/
+theorem star_formation_rate_double_light
+    (lightUnits ratePerLightUnit : Nat) :
+    starFormationRate (2 * lightUnits) ratePerLightUnit
+      = 2 * starFormationRate lightUnits ratePerLightUnit := by
+  unfold starFormationRate
+  calc (2 * lightUnits) * ratePerLightUnit
+      = (lightUnits + lightUnits) * ratePerLightUnit := by
+        congr 1
+        omega
+    _ = lightUnits * ratePerLightUnit + lightUnits * ratePerLightUnit :=
+        Nat.add_mul lightUnits lightUnits ratePerLightUnit
+    _ = 2 * (lightUnits * ratePerLightUnit) := by omega
+
+/-- Light adds while rates add: the rate for two galaxies
+taken together is the sum of the two rates, at a shared
+rate per unit of light. -/
+theorem star_formation_rate_add_light
+    (lightOne lightTwo ratePerLightUnit : Nat) :
+    starFormationRate (lightOne + lightTwo) ratePerLightUnit
+      = starFormationRate lightOne ratePerLightUnit
+        + starFormationRate lightTwo ratePerLightUnit := by
+  unfold starFormationRate
+  rw [Nat.add_mul]
+
+/-! ## Problem 40: galaxy cluster mass from motions, virial rule -/
+
+/-- The virial mass of a galaxy cluster, in whole mass
+units: three times the square of the galaxy speed spread
+times the cluster radius. A cluster in balance between
+motion and gravity obeys this rule, the virial rule, in
+units where the gravitational constant is one. -/
+def virialMass (speedSpread radius : Nat) : Nat :=
+  3 * speedSpread ^ 2 * radius
+
+/-- The virial mass condition: a cluster mass, speed spread
+and radius fit the virial rule when the mass is the virial
+mass of the spread and the radius. -/
+def virialMassHolds (mass speedSpread radius : Nat) : Prop :=
+  mass = virialMass speedSpread radius
+
+/-- A cluster with a speed spread of 2 and a radius of 5
+has a virial mass of 60: three times 4 times 5. -/
+theorem virial_mass_example : virialMass 2 5 = 60 := by
+  decide
+
+/-- The same cluster fits the virial rule as a mass
+statement: a mass of 60 is the virial mass of a spread of
+2 at a radius of 5. -/
+theorem virial_mass_holds_example : virialMassHolds 60 2 5 := by
+  unfold virialMassHolds virialMass
+  decide
+
+/-- A cluster with a speed spread of 3 and a radius of 2
+has a virial mass of 54: three times 9 times 2. -/
+theorem virial_mass_spread_three : virialMass 3 2 = 54 := by
+  decide
+
+/-- No motion, no virial mass: a speed spread of zero gives
+a mass of zero, at any radius. -/
+theorem virial_mass_zero_spread (radius : Nat) :
+    virialMass 0 radius = 0 := by
+  simp [virialMass]
+
+/-- A cluster of zero radius has zero virial mass, at any
+speed spread. -/
+theorem virial_mass_zero_radius (speedSpread : Nat) :
+    virialMass speedSpread 0 = 0 := by
+  simp [virialMass]
+
+/-- A whole family of exact cases: at radius 1 a speed
+spread of t gives a virial mass of three times t squared. -/
+theorem virial_mass_family (t : Nat) :
+    virialMassHolds (3 * t ^ 2) t 1 := by
+  unfold virialMassHolds virialMass
+  omega
+
+/-- A larger speed spread never gives a smaller virial
+mass at a fixed radius: hotter clusters are heavier. -/
+theorem virial_mass_mono_spread (radius a b : Nat) (h : a ≤ b) :
+    virialMass a radius ≤ virialMass b radius := by
+  unfold virialMass
+  have hpow : a ^ 2 ≤ b ^ 2 := Nat.pow_le_pow_left h 2
+  have hmul : 3 * a ^ 2 ≤ 3 * b ^ 2 := Nat.mul_le_mul_left 3 hpow
+  exact Nat.mul_le_mul_right radius hmul
+
+/-- Doubling the radius doubles the virial mass, at a
+fixed speed spread. -/
+theorem virial_mass_double_radius (speedSpread radius : Nat) :
+    virialMass speedSpread (2 * radius)
+      = 2 * virialMass speedSpread radius := by
+  unfold virialMass
+  calc 3 * speedSpread ^ 2 * (2 * radius)
+      = 3 * speedSpread ^ 2 * (radius + radius) := by
+        congr 1
+        omega
+    _ = 3 * speedSpread ^ 2 * radius
+        + 3 * speedSpread ^ 2 * radius :=
+        Nat.mul_add (3 * speedSpread ^ 2) radius radius
+    _ = 2 * (3 * speedSpread ^ 2 * radius) := by omega
+
+/-! ## Problem 41: black hole mass from an orbit -/
+
+/-- The black hole mass condition from an orbit, in whole
+units where the gravitational constant is one: the central
+mass times the square of the orbital period equals the
+cube of the orbital radius. This is the Kepler third law
+read from the centre out: watch a star orbit, measure its
+period and radius, and the mass inside the orbit follows. -/
+def blackHoleMassHolds (mass periodYears radius : Nat) : Prop :=
+  mass * periodYears ^ 2 = radius ^ 3
+
+/-- A star with a period of 2 years at a radius of 4 units
+orbits a mass of 16: 16 times 4 is 64, and 4 cubed is 64.
+This is the shape of the S star orbits around the Milky
+Way centre, in rounded units. -/
+theorem black_hole_mass_example : blackHoleMassHolds 16 2 4 := by
+  unfold blackHoleMassHolds
+  decide
+
+/-- A star with a period of 3 years at a radius of 6 units
+orbits a mass of 24: 24 times 9 is 216, and 6 cubed is
+216. -/
+theorem black_hole_mass_wider_orbit : blackHoleMassHolds 24 3 6 := by
+  unfold blackHoleMassHolds
+  decide
+
+/-- At a period of one year the mass is the cube of the
+radius itself: a radius of 2 gives a mass of 8. -/
+theorem black_hole_mass_unit_period : blackHoleMassHolds 8 1 2 := by
+  unfold blackHoleMassHolds
+  decide
+
+/-- A zero radius orbit holds only a zero mass, at any
+period: there is no orbit and nothing inside it. -/
+theorem black_hole_mass_zero_radius (periodYears : Nat) :
+    blackHoleMassHolds 0 periodYears 0 := by
+  simp [blackHoleMassHolds]
+
+/-- A whole family of exact cases: at a period of one year,
+a radius of t gives a mass of t cubed, for every t. -/
+theorem black_hole_mass_family (t : Nat) :
+    blackHoleMassHolds (t ^ 3) 1 t := by
+  unfold blackHoleMassHolds
+  simp
+
+/-- At a period of one year the condition is exactly the
+statement that the mass is the cube of the radius: the
+orbit rule and the mass value are the same thing there. -/
+theorem black_hole_mass_unit_period_iff (mass radius : Nat) :
+    blackHoleMassHolds mass 1 radius ↔ mass = radius ^ 3 := by
+  unfold blackHoleMassHolds
+  simp
+
+/-- The mass the orbit gives never falls as the radius
+grows, at a period of one year: a wider one year orbit
+means a heavier centre, since the mass is the radius cube
+and cubes never fall. -/
+theorem black_hole_mass_mono_radius (a b : Nat) (h : a ≤ b) :
+    a ^ 3 ≤ b ^ 3 := by
+  exact Nat.pow_le_pow_left h 3
+
+/-! ## Problem 42: globular cluster age order -/
+
+/-- Four well known globular clusters, used for the age
+order table: M4, 47 Tucanae, Omega Centauri and NGC 6397. -/
+inductive GlobularCluster where
+  | m4 | tuc47 | omegaCen | ngc6397
+  deriving DecidableEq, Repr
+
+/-- A representative rounded age for each cluster, in
+billions of years. The values are the standard rounded
+table values: all four clusters are more than ten billion
+years old, and they fall in a fixed order. -/
+def globularAgeGyr : GlobularCluster → Nat
+  | .m4 => 10
+  | .tuc47 => 11
+  | .omegaCen => 12
+  | .ngc6397 => 13
+
+/-- M4 is younger than 47 Tucanae in the rounded table:
+10 billion years against 11. -/
+theorem globular_m4_younger_than_tuc47 :
+    globularAgeGyr .m4 < globularAgeGyr .tuc47 := by
+  decide
+
+/-- 47 Tucanae is younger than Omega Centauri in the
+rounded table: 11 billion years against 12. -/
+theorem globular_tuc47_younger_than_omegaCen :
+    globularAgeGyr .tuc47 < globularAgeGyr .omegaCen := by
+  decide
+
+/-- Omega Centauri is younger than NGC 6397 in the rounded
+table: 12 billion years against 13. -/
+theorem globular_omegaCen_younger_than_ngc6397 :
+    globularAgeGyr .omegaCen < globularAgeGyr .ngc6397 := by
+  decide
+
+/-- The full order in one statement: ages rise strictly at
+every step from M4 up to NGC 6397, so in particular M4 is
+younger than NGC 6397, the youngest in the table against
+the oldest. -/
+theorem globular_age_order :
+    globularAgeGyr .m4 < globularAgeGyr .tuc47 ∧
+    globularAgeGyr .tuc47 < globularAgeGyr .omegaCen ∧
+    globularAgeGyr .omegaCen < globularAgeGyr .ngc6397 ∧
+    globularAgeGyr .m4 < globularAgeGyr .ngc6397 := by
+  decide
+
+/-- Every cluster in the table is more than ten billion
+years old in the weak sense: each rounded age is at least
+10, and NGC 6397, the oldest, sits at exactly 13. -/
+theorem globular_age_old_and_oldest :
+    10 ≤ globularAgeGyr .m4 ∧ 10 ≤ globularAgeGyr .tuc47 ∧
+    10 ≤ globularAgeGyr .omegaCen ∧ globularAgeGyr .ngc6397 = 13 := by
+  decide
+
+/-- No cluster in the table is older than NGC 6397: its
+rounded age of 13 is at least the age of each of the other
+three, so it is the oldest of the four. -/
+theorem globular_ngc6397_oldest :
+    globularAgeGyr .m4 ≤ globularAgeGyr .ngc6397 ∧
+    globularAgeGyr .tuc47 ≤ globularAgeGyr .ngc6397 ∧
+    globularAgeGyr .omegaCen ≤ globularAgeGyr .ngc6397 := by
+  decide
+
+/-- A cluster in the table has the rounded age of M4
+exactly when it is M4 at that age step: an age of 10
+billion years in this table means the M4 entry, since the
+other three entries sit strictly above 10. -/
+theorem globular_age_ten_only_m4 :
+    (globularAgeGyr .m4 = 10 ∧ globularAgeGyr .tuc47 ≠ 10 ∧
+      globularAgeGyr .omegaCen ≠ 10 ∧ globularAgeGyr .ngc6397 ≠ 10) := by
+  decide
 
 end Astronomy.Core

@@ -22,9 +22,9 @@ Astronomy in Lean libraries: 1. This repo is the first library for this field in
 
 The chart sorts the 50 bench problems for astronomy, in 7 subfields. Each problem sits in exactly one set.
 
-- Astronomy in Lean covers: 37 problems.
+- Astronomy in Lean covers: 41 problems.
 - Other Lean work covers: 3 problems.
-- Neither covers (the gap): 10 problems.
+- Neither covers (the gap): 6 problems.
 
 Who the other work is: Physlib, for the FLRW expansion model; and a Lean 4 celestial mechanics formalisation (the smale-problems record), for central configurations and Moulton solutions.
 
