@@ -64,6 +64,24 @@ The rules, in the order of the coverage map:
     a planet sweeps out equal areas in equal times, so the
     area swept depends only on how long the interval is, not
     on where in the orbit it starts.
+17. Escape speed from a planet: a body escapes when its
+    kinetic energy matches the depth of the gravity well, so
+    the square of the escape speed times the planet radius
+    equals twice the gravitational parameter of the planet.
+18. Tidal locking time sign: tides drive a planet or moon
+    towards spinning once per orbit. The sign of the drift
+    is the sign of the spin rate minus the orbital rate: a
+    fast spinner is slowed, a slow spinner is sped up, and a
+    body already spinning once per orbit does not drift.
+21. Asteroid belt resonance gaps: the Kirkwood gaps sit where
+    an asteroid would orbit a whole number of times for a
+    whole number of Jupiter orbits, at the 3 to 1, 5 to 2,
+    7 to 3 and 2 to 1 resonances, where Jupiter's repeated
+    tugs clear the asteroids away.
+22. Comet orbit return period: a periodic comet returns one
+    orbital period after its last appearance, so the year of
+    the n-th return is the appearance year plus n periods.
+    Halley's comet has a period of about 76 years.
 -/
 
 namespace Astronomy.Core
@@ -863,5 +881,253 @@ theorem swept_area_mono (arealRatePerDay startDay a b : Nat) (h : a ≤ b) :
   unfold sweptAreaUnits
   have h3 : a - startDay ≤ b - startDay := Nat.sub_le_sub_right h startDay
   exact Nat.mul_le_mul_left arealRatePerDay h3
+
+/-! ## Problem 17: escape speed from a planet -/
+
+/-- The escape speed condition, in whole units. A body at the
+surface of a planet escapes when the square of its speed times
+the planet radius equals twice the gravitational parameter of
+the planet: speed squared times radius is 2 times GM, which is
+the energy balance v squared over 2 equals GM over radius with
+the scales multiplied out. -/
+def escapeSpeedHolds (speed gravParam radius : Nat) : Prop :=
+  speed ^ 2 * radius = 2 * gravParam
+
+/-- A worked case: at radius 4 with gravitational parameter
+200 the escape speed is 10, because 10 squared times 4 is 400
+and twice 200 is 400. -/
+theorem escape_speed_planet_example : escapeSpeedHolds 10 200 4 := by
+  unfold escapeSpeedHolds
+  decide
+
+/-- The same planet seen at radius 1 needs an escape speed of
+20: a smaller radius is a deeper well, so the escape speed is
+higher, because 20 squared times 1 is also 400. -/
+theorem escape_speed_smaller_radius : escapeSpeedHolds 20 200 1 := by
+  unfold escapeSpeedHolds
+  decide
+
+/-- With no gravity there is nothing to escape: speed zero
+escapes a planet of gravitational parameter zero at any
+radius. -/
+theorem escape_speed_zero_gravity (radius : Nat) :
+    escapeSpeedHolds 0 0 radius := by
+  simp [escapeSpeedHolds]
+
+/-- A whole family of exact cases: at radius 2, a speed of t
+escapes a planet of gravitational parameter t squared, because
+t squared times 2 is twice t squared. -/
+theorem escape_speed_family (t : Nat) :
+    escapeSpeedHolds t (t ^ 2) 2 := by
+  unfold escapeSpeedHolds
+  exact Nat.mul_comm (t ^ 2) 2
+
+/-- The condition fixes the energy balance itself: twice the
+gravitational parameter is the squared speed times the radius. -/
+theorem escape_speed_energy_balance (speed gravParam radius : Nat)
+    (h : escapeSpeedHolds speed gravParam radius) :
+    2 * gravParam = speed ^ 2 * radius := by
+  unfold escapeSpeedHolds at h
+  exact h.symm
+
+/-- A planet with real gravity cannot be escaped at speed
+zero: if the gravitational parameter is positive and the
+escape condition holds, the speed is positive. -/
+theorem escape_speed_positive (speed gravParam radius : Nat)
+    (hmu : 0 < gravParam) (h : escapeSpeedHolds speed gravParam radius) :
+    0 < speed := by
+  by_cases hv : speed = 0
+  · subst hv
+    simp [escapeSpeedHolds] at h
+    omega
+  · omega
+
+/-- At the same radius, a higher escape speed needs a higher
+gravitational parameter: the required gravity never falls as
+the escape speed grows. -/
+theorem escape_speed_mono_gravParam (v1 v2 mu1 mu2 radius : Nat)
+    (h1 : escapeSpeedHolds v1 mu1 radius)
+    (h2 : escapeSpeedHolds v2 mu2 radius) (hv : v1 ≤ v2) :
+    mu1 ≤ mu2 := by
+  unfold escapeSpeedHolds at h1 h2
+  have hpow : v1 ^ 2 ≤ v2 ^ 2 := Nat.pow_le_pow_left hv 2
+  have hmul : v1 ^ 2 * radius ≤ v2 ^ 2 * radius :=
+    Nat.mul_le_mul_right radius hpow
+  omega
+
+/-! ## Problem 18: tidal locking time sign -/
+
+/-- The tidal drift, in thousandths of a turn per day: the spin
+rate minus the orbital rate. A positive drift means the body
+spins faster than it orbits, so tides slow the spin down. A
+negative drift means the body spins slower than it orbits, so
+tides speed the spin up. Zero means the body is locked, already
+spinning once per orbit. -/
+def tidalDriftMilli (spinMilli orbitMilli : Int) : Int :=
+  spinMilli - orbitMilli
+
+/-- An Earth and Moon style case: a spin rate of 1000 against
+an orbital rate of 37 gives a drift of 963, positive, so the
+spin is being braked towards the orbital rate. -/
+theorem tidal_drift_earth_moon : tidalDriftMilli 1000 37 = 963 := by
+  decide
+
+/-- A body that already spins once per orbit has no drift,
+whatever the shared rate is: it is tidally locked. -/
+theorem tidal_drift_synchronous (rate : Int) :
+    tidalDriftMilli rate rate = 0 := by
+  simp [tidalDriftMilli]
+
+/-- A slow spinner, at 10 against an orbital rate of 37, has a
+drift of -27: the sign is negative, so tides speed its spin up
+towards the orbital rate. -/
+theorem tidal_drift_slow_spinner : tidalDriftMilli 10 37 = -27 := by
+  decide
+
+/-- Swapping the spin and orbital rates flips the sign of the
+drift. -/
+theorem tidal_drift_swap (spinMilli orbitMilli : Int) :
+    tidalDriftMilli spinMilli orbitMilli
+      = - tidalDriftMilli orbitMilli spinMilli := by
+  unfold tidalDriftMilli
+  omega
+
+/-- The drift is zero exactly when the spin and orbital rates
+agree: zero drift and tidal locking are the same thing. -/
+theorem tidal_drift_zero_iff_synchronous (spinMilli orbitMilli : Int) :
+    tidalDriftMilli spinMilli orbitMilli = 0 ↔ spinMilli = orbitMilli := by
+  unfold tidalDriftMilli
+  omega
+
+/-- At a fixed orbital rate, a faster spin never gives a
+smaller drift. -/
+theorem tidal_drift_mono_spin (s1 s2 orbitMilli : Int) (h : s1 ≤ s2) :
+    tidalDriftMilli s1 orbitMilli ≤ tidalDriftMilli s2 orbitMilli := by
+  unfold tidalDriftMilli
+  omega
+
+/-! ## Problem 21: asteroid belt resonance gaps -/
+
+/-- A mean motion resonance, in whole orbit counts: an asteroid
+is in a p to q resonance with Jupiter when the asteroid makes
+p orbits in the time Jupiter makes q orbits, stated here as the
+count form asteroid orbits times q equals Jupiter orbits times
+p for one matched span. Jupiter's pulls land at the same points
+of the asteroid orbit each cycle, so they add up and clear a
+gap. -/
+def resonanceHolds (asteroidOrbits jupiterOrbits p q : Nat) : Prop :=
+  asteroidOrbits * q = jupiterOrbits * p
+
+/-- The 3 to 1 Kirkwood gap: three asteroid orbits match one
+Jupiter orbit. -/
+theorem resonance_gap_three_to_one : resonanceHolds 3 1 3 1 := by
+  unfold resonanceHolds
+  decide
+
+/-- The 5 to 2 Kirkwood gap: five asteroid orbits match two
+Jupiter orbits. -/
+theorem resonance_gap_five_to_two : resonanceHolds 5 2 5 2 := by
+  unfold resonanceHolds
+  decide
+
+/-- The 7 to 3 Kirkwood gap: seven asteroid orbits match three
+Jupiter orbits. -/
+theorem resonance_gap_seven_to_three : resonanceHolds 7 3 7 3 := by
+  unfold resonanceHolds
+  decide
+
+/-- The 2 to 1 Kirkwood gap: two asteroid orbits match one
+Jupiter orbit. -/
+theorem resonance_gap_two_to_one : resonanceHolds 2 1 2 1 := by
+  unfold resonanceHolds
+  decide
+
+/-- The four classic Kirkwood gaps in one statement: the 3 to 1,
+5 to 2, 7 to 3 and 2 to 1 resonances all hold as count matches. -/
+theorem resonance_kirkwood_gaps :
+    resonanceHolds 3 1 3 1 ∧ resonanceHolds 5 2 5 2 ∧
+    resonanceHolds 7 3 7 3 ∧ resonanceHolds 2 1 2 1 :=
+  ⟨resonance_gap_three_to_one, resonance_gap_five_to_two,
+    resonance_gap_seven_to_three, resonance_gap_two_to_one⟩
+
+/-- Four asteroid orbits against one Jupiter orbit is not the
+3 to 1 resonance: 4 times 1 is not 1 times 3, so this orbit sits
+away from that gap. -/
+theorem resonance_not_four_against_three :
+    ¬ resonanceHolds 4 1 3 1 := by
+  unfold resonanceHolds
+  decide
+
+/-- The resonance repeats over longer spans: over n Jupiter
+orbits the asteroid in the 3 to 1 resonance makes 3 times n
+orbits, and the count match still holds. -/
+theorem resonance_scale_jupiter (n : Nat) :
+    resonanceHolds (3 * n) n 3 1 := by
+  unfold resonanceHolds
+  simp [Nat.mul_comm]
+
+/-- Swapping the two bodies and the two ratio parts keeps a
+resonance: the count match read from Jupiter's side is the same
+equality turned round. -/
+theorem resonance_swap (a j p q : Nat) (h : resonanceHolds a j p q) :
+    resonanceHolds j a q p := by
+  unfold resonanceHolds at h ⊢
+  exact h.symm
+
+/-! ## Problem 22: comet orbit return period -/
+
+/-- The period of Halley's comet, in years, rounded to a whole
+number: 76. -/
+def halleyPeriodYears : Nat := 76
+
+/-- The year of the n-th return of a periodic comet: the year
+of one appearance plus n times the orbital period in years. -/
+def cometReturnYear (appearanceYear periodYears returns : Nat) : Nat :=
+  appearanceYear + returns * periodYears
+
+/-- The zeroth return is the appearance itself, at any period. -/
+theorem comet_return_zero (appearanceYear periodYears : Nat) :
+    cometReturnYear appearanceYear periodYears 0 = appearanceYear := by
+  simp [cometReturnYear]
+
+/-- Each next return is exactly one period after the one
+before. -/
+theorem comet_return_next (appearanceYear periodYears n : Nat) :
+    cometReturnYear appearanceYear periodYears (n + 1)
+      = cometReturnYear appearanceYear periodYears n + periodYears := by
+  unfold cometReturnYear
+  rw [Nat.add_mul, Nat.one_mul, Nat.add_assoc]
+
+/-- Halley's comet appeared in 1910 and returned one period
+later in 1986: 1910 plus 76 is 1986. -/
+theorem comet_halley_1910_to_1986 :
+    cometReturnYear 1910 halleyPeriodYears 1 = 1986 := by
+  decide
+
+/-- Two periods after 1910 the return year is 2062: 1910 plus
+twice 76. -/
+theorem comet_halley_second_return :
+    cometReturnYear 1910 halleyPeriodYears 2 = 2062 := by
+  decide
+
+/-- A later return count never gives an earlier return year at
+a fixed appearance and period. -/
+theorem comet_return_mono (appearanceYear periodYears a b : Nat)
+    (h : a ≤ b) :
+    cometReturnYear appearanceYear periodYears a
+      ≤ cometReturnYear appearanceYear periodYears b := by
+  unfold cometReturnYear
+  have h2 : a * periodYears ≤ b * periodYears :=
+    Nat.mul_le_mul_right periodYears h
+  omega
+
+/-- Doubling the number of returns adds the single span of
+returns twice over: the year for twice as many returns is the
+appearance year plus twice the one span offset. -/
+theorem comet_return_double (appearanceYear periodYears n : Nat) :
+    cometReturnYear appearanceYear periodYears (2 * n)
+      = appearanceYear + 2 * (n * periodYears) := by
+  unfold cometReturnYear
+  rw [Nat.mul_assoc]
 
 end Astronomy.Core

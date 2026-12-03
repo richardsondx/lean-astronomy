@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-astronomy.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 17. Other Lean work covers 3. Neither covers (the gap) 30. Total 50.
+Counts: Science in Lean covers 21. Other Lean work covers 3. Neither covers (the gap) 26. Total 50.
 
 ## Coordinates and time (7)
 
@@ -35,12 +35,12 @@ Counts: Science in Lean covers 17. Other Lean work covers 3. Neither covers (the
 |---|---|---|---|
 | 15 | Kepler third law, period and distance | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave4, keplerPeriodSquared, keplerDistanceCubed, keplerThirdHolds, kepler_third_earth, kepler_third_four_au, kepler_third_nine_au, kepler_third_scale_family, kepler_distance_cubed_mono, kepler_third_zero |
 | 16 | Kepler second law, equal areas | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave4, sweptAreaUnits, swept_area_ten_days, swept_area_zero_interval, swept_area_equal_intervals, swept_area_equal_concrete, swept_area_double_length, swept_area_add_intervals, swept_area_mono |
-| 17 | Escape speed from a planet | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 18 | Tidal locking time sign | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 17 | Escape speed from a planet | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave5, escapeSpeedHolds, escape_speed_planet_example, escape_speed_smaller_radius, escape_speed_zero_gravity, escape_speed_family, escape_speed_energy_balance, escape_speed_positive, escape_speed_mono_gravParam |
+| 18 | Tidal locking time sign | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave5, tidalDriftMilli, tidal_drift_earth_moon, tidal_drift_synchronous, tidal_drift_slow_spinner, tidal_drift_swap, tidal_drift_zero_iff_synchronous, tidal_drift_mono_spin |
 | 19 | Central configurations in celestial mechanics | Other Lean work covers | Lean 4 formalisation of central configurations in celestial mechanics, Moulton solutions and Saari derivative, flouzzy/smale-problems record, checked 2 Dec 2026 |
 | 20 | Moulton collinear solutions | Other Lean work covers | Lean 4 formalisation of central configurations in celestial mechanics, Moulton solutions and Saari derivative, flouzzy/smale-problems record, checked 2 Dec 2026 |
-| 21 | Asteroid belt resonance gaps | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 22 | Comet orbit return period | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 21 | Asteroid belt resonance gaps | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave5, resonanceHolds, resonance_gap_three_to_one, resonance_gap_five_to_two, resonance_gap_seven_to_three, resonance_gap_two_to_one, resonance_kirkwood_gaps, resonance_not_four_against_three, resonance_scale_jupiter, resonance_swap |
+| 22 | Comet orbit return period | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave5, halleyPeriodYears, cometReturnYear, comet_return_zero, comet_return_next, comet_halley_1910_to_1986, comet_halley_second_return, comet_return_mono, comet_return_double |
 
 ## Stars and the Sun (7)
 
