@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-astronomy.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 33. Other Lean work covers 3. Neither covers (the gap) 14. Total 50.
+Counts: Science in Lean covers 37. Other Lean work covers 3. Neither covers (the gap) 10. Total 50.
 
 ## Coordinates and time (7)
 
@@ -63,15 +63,15 @@ Counts: Science in Lean covers 33. Other Lean work covers 3. Neither covers (the
 | 32 | Habitable zone distance range | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave8, habitableZoneInnerHundredths, habitableZoneOuterHundredths, inHabitableZone, habitable_zone_sun_edges, habitable_zone_earth_in_zone, habitable_zone_venus_too_close, habitable_zone_mars_too_far, habitable_zone_brighter_star, habitable_zone_inner_le_outer, habitable_zone_mono, habitable_zone_zero_luminosity |
 | 33 | Direct imaging contrast | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave8, directImagingContrastPpm, direct_imaging_contrast_earth_scale, direct_imaging_contrast_large_planet, direct_imaging_contrast_two_over_ten, direct_imaging_contrast_zero_planet, direct_imaging_contrast_mono_planet, direct_imaging_contrast_double_distance_quarter, direct_imaging_contrast_equal_scales |
 | 34 | Atmosphere signal in a transit | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave8, atmosphereSignalBasisPoints, atmosphere_signal_thin_ring, atmosphere_signal_thicker_ring, atmosphere_signal_large, atmosphere_signal_zero_height, atmosphere_signal_mono_height, atmosphere_signal_is_extra_depth |
-| 35 | Planet density from mass and radius | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 36 | Multi-planet resonance chains | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 35 | Planet density from mass and radius | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave9, planetDensityHolds, planetDensityUnits, planet_density_earth_scale, planet_density_radius_two, planet_density_zero_mass, planet_density_family, planet_density_mass_eq, planet_density_mono_mass, planet_density_double_radius_eightfold_mass |
+| 36 | Multi-planet resonance chains | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave9, resonanceChainHolds, resonance_chain_four_six_nine, resonance_chain_eight_twelve_eighteen, resonance_chain_broken_link, resonance_chain_scale, resonance_chain_family, resonance_chain_zero_first, resonance_chain_periods_grow |
 
 ## The Milky Way and galaxies (7)
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 37 | Galaxy rotation curve flatness | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 38 | Spiral arm pattern speed | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 37 | Galaxy rotation curve flatness | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave9, flatRotationSpeed, rotation_speed_one_unit, rotation_speed_ten_units, rotation_speed_zero_radius, rotation_speed_flat_beyond_one, rotation_speed_flat_between, rotation_speed_mono, rotation_speed_double_flat_value |
+| 38 | Spiral arm pattern speed | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave9, patternAngleDeg, patternPeriodYears, pattern_angle_half_turn, pattern_period_eighteen, pattern_angle_zero_years, pattern_angle_zero_speed, pattern_angle_mono, pattern_angle_add_years, patternDrift, pattern_drift_corotation, pattern_drift_inside_corotation, pattern_drift_outside_corotation, pattern_drift_zero_iff_corotation |
 | 39 | Star formation rate from light | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 40 | Galaxy cluster mass from motions, virial rule | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 41 | Black hole mass from an orbit | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |

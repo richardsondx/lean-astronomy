@@ -141,6 +141,23 @@ The rules, in the order of the coverage map:
     transit depth is the area of the ring, the square of the
     radius plus the atmosphere height minus the square of
     the radius alone, over the star disk.
+35. Planet density from mass and radius: the density of a
+    planet is its mass over its volume, and the volume grows
+    with the cube of the radius, so density times radius
+    cubed is the mass, up to the shared volume factor.
+36. Multi-planet resonance chains: in a chain, each planet
+    sits in a small whole number resonance with the next
+    one out, so the period ratios repeat along the chain
+    and the whole chain scales together.
+37. Galaxy rotation curve flatness: far out in a galaxy the
+    rotation speed stays at the same value instead of
+    falling away as a Keplerian curve would, so the speed
+    at a large radius equals the speed further in.
+38. Spiral arm pattern speed: the spiral pattern turns
+    like a rigid wheel at its pattern speed, so the pattern
+    angle grows in proportion to time, and material at the
+    corotation radius turns with the pattern and does not
+    drift against it.
 -/
 
 namespace Astronomy.Core
@@ -2104,5 +2121,304 @@ theorem atmosphere_signal_is_extra_depth :
     transitDepthBasisPoints 11 100 - transitDepthBasisPoints 10 100
       = atmosphereSignalBasisPoints 10 1 100 := by
   decide
+
+/-! ## Problem 35: planet density from mass and radius -/
+
+/-- The planet density condition, in whole units. A planet
+of the given density, mass and radius, all in shared rounded
+units, satisfies density times radius cubed equals mass:
+density times r cubed is mass, which is the rule density
+equals mass over volume with the volume taken as radius
+cubed and the shared volume factor multiplied out. -/
+def planetDensityHolds (density mass radius : Nat) : Prop :=
+  density * radius ^ 3 = mass
+
+/-- The density in whole units for a mass and a radius in
+shared rounded units: the mass over the radius cubed. -/
+def planetDensityUnits (mass radius : Nat) : Nat :=
+  mass / radius ^ 3
+
+/-- An Earth scale case: a planet of radius 1 and mass 5500
+has a density of 5500 in these units, the rounded density
+of the Earth in kilograms per cubic metre. -/
+theorem planet_density_earth_scale :
+    planetDensityHolds 5500 5500 1 ∧ planetDensityUnits 5500 1 = 5500 := by
+  unfold planetDensityHolds planetDensityUnits
+  decide
+
+/-- A planet of radius 2 and mass 8000 has a density of
+1000: 1000 times 2 cubed is 8000. A bigger planet of the
+same mass is a thinner planet. -/
+theorem planet_density_radius_two :
+    planetDensityHolds 1000 8000 2 ∧ planetDensityUnits 8000 2 = 1000 := by
+  unfold planetDensityHolds planetDensityUnits
+  decide
+
+/-- A planet with no mass has no density, at any radius
+that is not zero. -/
+theorem planet_density_zero_mass (radius : Nat) :
+    planetDensityUnits 0 (radius + 1) = 0 := by
+  simp [planetDensityUnits]
+
+/-- The radius 1 family: at radius 1 the density and the
+mass agree, for every value, because 1 cubed is 1. -/
+theorem planet_density_family (t : Nat) :
+    planetDensityHolds t t 1 := by
+  unfold planetDensityHolds
+  simp
+
+/-- The condition fixes the mass itself: the mass is the
+density times the radius cubed. -/
+theorem planet_density_mass_eq (density mass radius : Nat)
+    (h : planetDensityHolds density mass radius) :
+    mass = density * radius ^ 3 := by
+  unfold planetDensityHolds at h
+  exact h.symm
+
+/-- At the same radius, a denser planet is a heavier
+planet: the mass never falls as the density grows, when
+the density condition holds for both planets. -/
+theorem planet_density_mono_mass (d1 d2 m1 m2 radius : Nat)
+    (h1 : planetDensityHolds d1 m1 radius)
+    (h2 : planetDensityHolds d2 m2 radius) (hd : d1 ≤ d2) :
+    m1 ≤ m2 := by
+  unfold planetDensityHolds at h1 h2
+  have hmul : d1 * radius ^ 3 ≤ d2 * radius ^ 3 :=
+    Nat.mul_le_mul_right (radius ^ 3) hd
+  omega
+
+/-- Doubling the radius at the same density multiplies
+the mass by eight, the cube of two: a density of 1000 at
+radius 2 gives a mass of 8000, and at radius 4 a mass of
+64000. -/
+theorem planet_density_double_radius_eightfold_mass :
+    planetDensityHolds 1000 8000 2 ∧ planetDensityHolds 1000 64000 4 ∧
+    64000 = 8 * 8000 := by
+  unfold planetDensityHolds
+  decide
+
+/-! ## Problem 36: multi-planet resonance chains -/
+
+/-- A three planet resonance chain, in whole orbital
+periods. Each planet sits in the 3 to 2 resonance with the
+next one out: twice the outer period is three times the
+inner period, at both steps of the chain. Chains of this
+kind, with the same small ratio repeated, are the chains
+seen in systems such as TRAPPIST-1. -/
+def resonanceChainHolds (periodOne periodTwo periodThree : Nat) : Prop :=
+  2 * periodTwo = 3 * periodOne ∧ 2 * periodThree = 3 * periodTwo
+
+/-- The smallest whole period chain: periods 4, 6 and 9,
+with 2 times 6 equal to 3 times 4 and 2 times 9 equal to
+3 times 6. -/
+theorem resonance_chain_four_six_nine : resonanceChainHolds 4 6 9 := by
+  unfold resonanceChainHolds
+  decide
+
+/-- The next chain up: periods 8, 12 and 18, the smallest
+chain doubled at every step. -/
+theorem resonance_chain_eight_twelve_eighteen :
+    resonanceChainHolds 8 12 18 := by
+  unfold resonanceChainHolds
+  decide
+
+/-- Periods 4, 6 and 10 are not a chain: the first step is
+the 3 to 2 resonance but the second is not, since 2 times
+10 is not 3 times 6. One broken link breaks the chain. -/
+theorem resonance_chain_broken_link : ¬ resonanceChainHolds 4 6 10 := by
+  unfold resonanceChainHolds
+  decide
+
+/-- The whole chain scales: multiplying every period by
+the same factor keeps both resonance steps, so the scaled
+periods still form a chain. -/
+theorem resonance_chain_scale (p1 p2 p3 t : Nat)
+    (h : resonanceChainHolds p1 p2 p3) :
+    resonanceChainHolds (t * p1) (t * p2) (t * p3) := by
+  unfold resonanceChainHolds at h ⊢
+  obtain ⟨h1, h2⟩ := h
+  constructor
+  · rw [Nat.mul_left_comm 2 t p2, Nat.mul_left_comm 3 t p1, h1]
+  · rw [Nat.mul_left_comm 2 t p3, Nat.mul_left_comm 3 t p2, h2]
+
+/-- The scaled family in one statement: periods 4 times t,
+6 times t and 9 times t form a chain for every t. -/
+theorem resonance_chain_family (t : Nat) :
+    resonanceChainHolds (4 * t) (6 * t) (9 * t) := by
+  unfold resonanceChainHolds
+  constructor <;> omega
+
+/-- A chain with a zero first period is all zero: the
+resonance steps force each next period from the one
+before, and zero propagates outwards. -/
+theorem resonance_chain_zero_first (p2 p3 : Nat)
+    (h : resonanceChainHolds 0 p2 p3) : p2 = 0 ∧ p3 = 0 := by
+  unfold resonanceChainHolds at h
+  obtain ⟨h1, h2⟩ := h
+  omega
+
+/-- In a chain the periods never fall as the planets go
+out: each step out multiplies the period by three halves,
+so the outer period is at least the inner one, at both
+steps. -/
+theorem resonance_chain_periods_grow (p1 p2 p3 : Nat)
+    (h : resonanceChainHolds p1 p2 p3) : p1 ≤ p2 ∧ p2 ≤ p3 := by
+  unfold resonanceChainHolds at h
+  obtain ⟨h1, h2⟩ := h
+  omega
+
+/-! ## Problem 37: galaxy rotation curve flatness -/
+
+/-- The rotation speed of a galaxy with a flat rotation
+curve, in kilometres per second, at a radius in whole
+units. Inside the first unit the speed rises in proportion
+to the radius in this rounded schema, and at every radius
+from one unit out the speed is the flat value: the curve
+does not fall. -/
+def flatRotationSpeed (flatSpeed radius : Nat) : Nat :=
+  min radius 1 * flatSpeed
+
+/-- A Milky Way scale case: at one unit out the speed is
+the flat value of 220 kilometres per second. -/
+theorem rotation_speed_one_unit : flatRotationSpeed 220 1 = 220 := by
+  decide
+
+/-- At ten units out the speed is still 220 kilometres
+per second: the curve is flat, where a Keplerian curve
+would have fallen well below the inner value. -/
+theorem rotation_speed_ten_units : flatRotationSpeed 220 10 = 220 := by
+  decide
+
+/-- At the centre there is no rotation: a radius of zero
+gives a speed of zero, at any flat value. -/
+theorem rotation_speed_zero_radius (flatSpeed : Nat) :
+    flatRotationSpeed flatSpeed 0 = 0 := by
+  simp [flatRotationSpeed]
+
+/-- The flat part itself: at any radius of one unit or
+more the speed is exactly the flat value. -/
+theorem rotation_speed_flat_beyond_one (flatSpeed radius : Nat)
+    (h : 1 ≤ radius) : flatRotationSpeed flatSpeed radius = flatSpeed := by
+  unfold flatRotationSpeed
+  rw [Nat.min_eq_right h]
+  simp
+
+/-- Two radii in the flat part have the same speed: the
+speed at any radius of one or more equals the speed at
+any other such radius. That equality is the flatness. -/
+theorem rotation_speed_flat_between (flatSpeed a b : Nat)
+    (ha : 1 ≤ a) (hb : 1 ≤ b) :
+    flatRotationSpeed flatSpeed a = flatRotationSpeed flatSpeed b := by
+  rw [rotation_speed_flat_beyond_one flatSpeed a ha,
+    rotation_speed_flat_beyond_one flatSpeed b hb]
+
+/-- The speed never falls as the radius grows: further
+out never means slower, on the rising part or the flat
+part. -/
+theorem rotation_speed_mono (flatSpeed a b : Nat) (h : a ≤ b) :
+    flatRotationSpeed flatSpeed a ≤ flatRotationSpeed flatSpeed b := by
+  unfold flatRotationSpeed
+  have hmin : min a 1 ≤ min b 1 := by omega
+  exact Nat.mul_le_mul_right flatSpeed hmin
+
+/-- A galaxy with twice the flat speed has twice the
+speed at ten units out: 440 against 220 kilometres per
+second, and both curves are flat. -/
+theorem rotation_speed_double_flat_value :
+    flatRotationSpeed 440 10 = 2 * flatRotationSpeed 220 10 := by
+  decide
+
+/-! ## Problem 38: spiral arm pattern speed -/
+
+/-- The angle the spiral pattern has turned through, in
+degrees, at a pattern speed in degrees per year over a
+number of years: the pattern turns like a rigid wheel, so
+the angle is the pattern speed times the time. -/
+def patternAngleDeg (patternSpeedDegPerYear years : Nat) : Nat :=
+  patternSpeedDegPerYear * years
+
+/-- The period of one full turn of the pattern, in years,
+at a pattern speed in degrees per year: 360 degrees over
+the speed. -/
+def patternPeriodYears (patternSpeedDegPerYear : Nat) : Nat :=
+  360 / patternSpeedDegPerYear
+
+/-- At a pattern speed of 18 degrees per year the pattern
+turns 180 degrees in ten years, half a full turn. -/
+theorem pattern_angle_half_turn : patternAngleDeg 18 10 = 180 := by
+  decide
+
+/-- At 18 degrees per year one full turn takes 20 years:
+360 over 18 is 20, and 18 times 20 is the full 360
+degrees. -/
+theorem pattern_period_eighteen :
+    patternPeriodYears 18 = 20 ∧ patternAngleDeg 18 20 = 360 := by
+  decide
+
+/-- In no time the pattern has not turned, whatever its
+speed. -/
+theorem pattern_angle_zero_years (patternSpeedDegPerYear : Nat) :
+    patternAngleDeg patternSpeedDegPerYear 0 = 0 := by
+  simp [patternAngleDeg]
+
+/-- A pattern with no speed never turns, however long it
+runs. -/
+theorem pattern_angle_zero_speed (years : Nat) :
+    patternAngleDeg 0 years = 0 := by
+  simp [patternAngleDeg]
+
+/-- More time never turns the pattern backwards: the
+angle never falls as the years grow, at a fixed pattern
+speed. -/
+theorem pattern_angle_mono (patternSpeedDegPerYear a b : Nat)
+    (h : a ≤ b) :
+    patternAngleDeg patternSpeedDegPerYear a
+      ≤ patternAngleDeg patternSpeedDegPerYear b := by
+  unfold patternAngleDeg
+  exact Nat.mul_le_mul_left patternSpeedDegPerYear h
+
+/-- The angle adds over joined spans of time: the turn
+over two spans back to back is the sum of the two turns. -/
+theorem pattern_angle_add_years (patternSpeedDegPerYear a b : Nat) :
+    patternAngleDeg patternSpeedDegPerYear (a + b)
+      = patternAngleDeg patternSpeedDegPerYear a
+        + patternAngleDeg patternSpeedDegPerYear b := by
+  unfold patternAngleDeg
+  rw [Nat.mul_add]
+
+/-- The drift of disk material against the pattern, in
+whole speed units: the material speed minus the pattern
+speed. Zero means the material turns with the pattern,
+which is what happens at the corotation radius. -/
+def patternDrift (materialSpeed patternSpeed : Int) : Int :=
+  materialSpeed - patternSpeed
+
+/-- At corotation the drift is zero, whatever the shared
+speed is: material at that radius stays with the same
+part of the spiral arm. -/
+theorem pattern_drift_corotation (speed : Int) :
+    patternDrift speed speed = 0 := by
+  simp [patternDrift]
+
+/-- Inside corotation the material outruns the pattern:
+a material speed of 30 against a pattern speed of 18
+gives a drift of 12, positive. -/
+theorem pattern_drift_inside_corotation : patternDrift 30 18 = 12 := by
+  decide
+
+/-- Outside corotation the pattern outruns the material:
+a material speed of 10 against a pattern speed of 18
+gives a drift of -8, negative. -/
+theorem pattern_drift_outside_corotation : patternDrift 10 18 = -8 := by
+  decide
+
+/-- The drift is zero exactly when the material speed and
+the pattern speed agree: zero drift and corotation are
+the same thing. -/
+theorem pattern_drift_zero_iff_corotation (materialSpeed patternSpeed : Int) :
+    patternDrift materialSpeed patternSpeed = 0
+      ↔ materialSpeed = patternSpeed := by
+  unfold patternDrift
+  omega
 
 end Astronomy.Core
