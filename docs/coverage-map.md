@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-astronomy.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 29. Other Lean work covers 3. Neither covers (the gap) 18. Total 50.
+Counts: Science in Lean covers 33. Other Lean work covers 3. Neither covers (the gap) 14. Total 50.
 
 ## Coordinates and time (7)
 
@@ -59,10 +59,10 @@ Counts: Science in Lean covers 29. Other Lean work covers 3. Neither covers (the
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
 | 30 | Transit depth from radii | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave7, transitDepthBasisPoints, transit_depth_earth_sun, transit_depth_jupiter_sun, transit_depth_two_over_ten, transit_depth_zero_planet, transit_depth_mono_planet, transit_depth_jupiter_hundred_earth, transit_depth_equal_radii |
-| 31 | Radial velocity wobble amplitude | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 32 | Habitable zone distance range | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 33 | Direct imaging contrast | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 34 | Atmosphere signal in a transit | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 31 | Radial velocity wobble amplitude | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave8, radialVelocityAmplitude, radial_velocity_jupiter_sun, radial_velocity_two_jupiters, radial_velocity_momentum_balance, radial_velocity_zero_planet, radial_velocity_zero_speed, radial_velocity_mono_planet, radial_velocity_lighter_star |
+| 32 | Habitable zone distance range | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave8, habitableZoneInnerHundredths, habitableZoneOuterHundredths, inHabitableZone, habitable_zone_sun_edges, habitable_zone_earth_in_zone, habitable_zone_venus_too_close, habitable_zone_mars_too_far, habitable_zone_brighter_star, habitable_zone_inner_le_outer, habitable_zone_mono, habitable_zone_zero_luminosity |
+| 33 | Direct imaging contrast | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave8, directImagingContrastPpm, direct_imaging_contrast_earth_scale, direct_imaging_contrast_large_planet, direct_imaging_contrast_two_over_ten, direct_imaging_contrast_zero_planet, direct_imaging_contrast_mono_planet, direct_imaging_contrast_double_distance_quarter, direct_imaging_contrast_equal_scales |
+| 34 | Atmosphere signal in a transit | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave8, atmosphereSignalBasisPoints, atmosphere_signal_thin_ring, atmosphere_signal_thicker_ring, atmosphere_signal_large, atmosphere_signal_zero_height, atmosphere_signal_mono_height, atmosphere_signal_is_extra_depth |
 | 35 | Planet density from mass and radius | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 36 | Multi-planet resonance chains | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 
