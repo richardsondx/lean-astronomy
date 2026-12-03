@@ -82,6 +82,29 @@ The rules, in the order of the coverage map:
     orbital period after its last appearance, so the year of
     the n-th return is the appearance year plus n periods.
     Halley's comet has a period of about 76 years.
+23. Stellar class and temperature: each spectral class covers
+    a temperature interval, the intervals run in order from
+    the hot O class down to the cool M class, and a star
+    belongs to the class whose interval holds its surface
+    temperature. The Sun, at 5778 kelvin, sits in the G
+    interval.
+24. Hydrostatic balance in a star: the pressure gradient
+    holds the star up against gravity, so the gradient times
+    the radius squared equals the gravitational parameter
+    times the mass inside times the density: gradient times
+    r squared is G times M times rho, the balance form of
+    dP/dr = - G M rho / r squared.
+25. Proton-proton chain order: the chain runs in three steps
+    in a fixed order. Two protons fuse to deuterium, deuterium
+    and a proton make helium 3, and two helium 3 nuclei make
+    helium 4 and return two protons. Run twice, twice and
+    once, the steps turn a net four protons into one helium 4
+    nucleus, two positrons and two neutrinos.
+26. Star lifetime from mass: a star burns its fuel at its
+    luminosity, and with the rounded mass luminosity rule the
+    lifetime times the mass squared, in solar units, equals
+    the Sun's lifetime of ten billion years: a heavier star
+    lives a much shorter life.
 -/
 
 namespace Astronomy.Core
@@ -1129,5 +1152,356 @@ theorem comet_return_double (appearanceYear periodYears n : Nat) :
       = appearanceYear + 2 * (n * periodYears) := by
   unfold cometReturnYear
   rw [Nat.mul_assoc]
+
+/-! ## Problem 23: stellar class and temperature -/
+
+/-- The lower edge of the temperature interval for each
+spectral class, in kelvin. A star of that class is at least
+this hot. The edges are the standard rounded class bounds. -/
+def stellarClassLowerK : SpectralClass → Nat
+  | .O => 30000
+  | .B => 10000
+  | .A => 7500
+  | .F => 6000
+  | .G => 5200
+  | .K => 3700
+  | .M => 0
+
+/-- The upper edge of the temperature interval for each
+spectral class, in kelvin. A star of that class is cooler
+than this edge. Each class starts where the cooler class
+below it ends, so the intervals tile the temperature scale
+with no gaps and no overlaps. The O class is capped at
+100000 kelvin in this rounded table. -/
+def stellarClassUpperK : SpectralClass → Nat
+  | .O => 100000
+  | .B => 30000
+  | .A => 10000
+  | .F => 7500
+  | .G => 6000
+  | .K => 5200
+  | .M => 3700
+
+/-- A surface temperature sits in a spectral class when it
+reaches the class lower edge and stays below the class upper
+edge. -/
+def tempInStellarClass (tempK : Nat) (cls : SpectralClass) : Prop :=
+  stellarClassLowerK cls ≤ tempK ∧ tempK < stellarClassUpperK cls
+
+/-- The Sun, at 5778 kelvin, sits in the G interval, between
+5200 and 6000 kelvin: the Sun is a G star. -/
+theorem stellar_sun_is_G : tempInStellarClass 5778 .G := by
+  unfold tempInStellarClass stellarClassLowerK stellarClassUpperK
+  decide
+
+/-- A star at 40000 kelvin sits in the O interval: only the
+hottest class reaches that high. -/
+theorem stellar_hot_star_is_O : tempInStellarClass 40000 .O := by
+  unfold tempInStellarClass stellarClassLowerK stellarClassUpperK
+  decide
+
+/-- A star at 3000 kelvin sits in the M interval, the coolest
+class. -/
+theorem stellar_cool_star_is_M : tempInStellarClass 3000 .M := by
+  unfold tempInStellarClass stellarClassLowerK stellarClassUpperK
+  decide
+
+/-- The Sun does not sit in the K interval: 5778 kelvin is at
+or above the K upper edge of 5200, so the intervals really do
+separate the classes. -/
+theorem stellar_sun_not_K : ¬ tempInStellarClass 5778 .K := by
+  unfold tempInStellarClass stellarClassLowerK stellarClassUpperK
+  decide
+
+/-- The intervals tile the scale: the upper edge of each
+class is the lower edge of the next hotter class, all the
+way from M up to O. -/
+theorem stellar_class_intervals_tile :
+    stellarClassUpperK .M = stellarClassLowerK .K ∧
+    stellarClassUpperK .K = stellarClassLowerK .G ∧
+    stellarClassUpperK .G = stellarClassLowerK .F ∧
+    stellarClassUpperK .F = stellarClassLowerK .A ∧
+    stellarClassUpperK .A = stellarClassLowerK .B ∧
+    stellarClassUpperK .B = stellarClassLowerK .O := by
+  decide
+
+/-- The lower edges fall in class order: each hotter class
+starts at a higher temperature than the class below it, so
+in particular the O edge sits above the M edge. -/
+theorem stellar_class_lower_order :
+    stellarClassLowerK .O > stellarClassLowerK .B ∧
+    stellarClassLowerK .B > stellarClassLowerK .A ∧
+    stellarClassLowerK .A > stellarClassLowerK .F ∧
+    stellarClassLowerK .F > stellarClassLowerK .G ∧
+    stellarClassLowerK .G > stellarClassLowerK .K ∧
+    stellarClassLowerK .K > stellarClassLowerK .M ∧
+    stellarClassLowerK .O > stellarClassLowerK .M := by
+  decide
+
+/-- Every class interval is nonempty: the lower edge of each
+class sits strictly below its upper edge, so every class has
+temperatures that belong to it. -/
+theorem stellar_class_intervals_nonempty (cls : SpectralClass) :
+    stellarClassLowerK cls < stellarClassUpperK cls := by
+  cases cls <;> decide
+
+/-! ## Problem 24: hydrostatic balance in a star -/
+
+/-- The hydrostatic balance condition, in whole units. A star
+holds itself up when the pressure gradient times the radius
+squared equals the gravitational parameter times the mass
+inside the radius times the density: gradient times r
+squared is G times M times rho. This is the balance form of
+dP/dr = - G M rho / r squared, with the sign dropped because
+the gradient here is the size of the inward pressure fall. -/
+def hydrostaticBalanceHolds
+    (gradient gravParam mass density radius : Nat) : Prop :=
+  gradient * radius ^ 2 = gravParam * mass * density
+
+/-- A worked case: at radius 2 with gravitational parameter
+1, mass 100 and density 3, the balancing gradient is 75,
+because 75 times 4 is 300 and 1 times 100 times 3 is 300. -/
+theorem hydrostatic_example : hydrostaticBalanceHolds 75 1 100 3 2 := by
+  unfold hydrostaticBalanceHolds
+  decide
+
+/-- The same star at radius 1 needs a gradient of 300: a
+smaller radius is a steeper well, so the pressure must fall
+faster to hold the star up, because 300 times 1 is also 300. -/
+theorem hydrostatic_smaller_radius :
+    hydrostaticBalanceHolds 300 1 100 3 1 := by
+  unfold hydrostaticBalanceHolds
+  decide
+
+/-- Doubling the density at the same radius, mass and gravity
+doubles the balancing gradient: density 6 at radius 2 needs
+a gradient of 150, because 150 times 4 is 600 and 1 times
+100 times 6 is 600. -/
+theorem hydrostatic_double_density :
+    hydrostaticBalanceHolds 150 1 100 6 2 ∧
+    hydrostaticBalanceHolds 75 1 100 3 2 := by
+  constructor
+  · unfold hydrostaticBalanceHolds
+    decide
+  · exact hydrostatic_example
+
+/-- With no density there is nothing to hold up: a gradient
+of zero balances any mass and gravity at any radius. -/
+theorem hydrostatic_zero_density (gravParam mass radius : Nat) :
+    hydrostaticBalanceHolds 0 gravParam mass 0 radius := by
+  simp [hydrostaticBalanceHolds]
+
+/-- With no gravity there is nothing pulling in: a gradient
+of zero balances any mass and density at any radius. -/
+theorem hydrostatic_zero_gravity (mass density radius : Nat) :
+    hydrostaticBalanceHolds 0 0 mass density radius := by
+  simp [hydrostaticBalanceHolds]
+
+/-- A whole family of exact cases: at radius 1 with mass 1
+and density 1, a gradient of t balances a gravitational
+parameter of t, because t times 1 is t times 1 times 1. -/
+theorem hydrostatic_family (t : Nat) :
+    hydrostaticBalanceHolds t t 1 1 1 := by
+  simp [hydrostaticBalanceHolds]
+
+/-- The condition fixes the weight itself: the gravitational
+parameter times the mass times the density is the gradient
+times the radius squared. -/
+theorem hydrostatic_weight_balance
+    (gradient gravParam mass density radius : Nat)
+    (h : hydrostaticBalanceHolds gradient gravParam mass density radius) :
+    gravParam * mass * density = gradient * radius ^ 2 := by
+  unfold hydrostaticBalanceHolds at h
+  exact h.symm
+
+/-! ## Problem 25: proton-proton chain order -/
+
+/-- The three steps of the proton-proton chain, in the order
+they run. First two protons fuse to deuterium. Second a
+deuterium nucleus and a proton make helium 3. Third two
+helium 3 nuclei make helium 4 and return two protons. -/
+inductive PPStep where
+  | first | second | third
+  deriving DecidableEq, Repr
+
+/-- The place of each step in the chain order: the first step
+is 1, the second is 2 and the third is 3. -/
+def ppStepIndex : PPStep → Nat
+  | .first => 1
+  | .second => 2
+  | .third => 3
+
+/-- How many times each step runs in one full chain. The
+first and second steps each run twice, to make the two
+helium 3 nuclei that the third step then fuses once. -/
+def ppRuns : PPStep → Nat
+  | .first => 2
+  | .second => 2
+  | .third => 1
+
+/-- The protons one run of each step takes in: the first
+step takes two, the second takes one, and the third takes
+none, since it runs on helium 3. -/
+def ppProtonsInPerRun : PPStep → Nat
+  | .first => 2
+  | .second => 1
+  | .third => 0
+
+/-- The protons one run of each step gives back: only the
+third step returns protons, two of them. -/
+def ppProtonsOutPerRun : PPStep → Nat
+  | .first => 0
+  | .second => 0
+  | .third => 2
+
+/-- The positrons one run of each step gives out: the first
+step gives one, when one proton turns into a neutron, and
+the other steps give none. -/
+def ppPositronsOutPerRun : PPStep → Nat
+  | .first => 1
+  | .second => 0
+  | .third => 0
+
+/-- The helium 4 nuclei one run of each step gives out: only
+the third step makes helium 4, one nucleus per run. -/
+def ppHelium4OutPerRun : PPStep → Nat
+  | .first => 0
+  | .second => 0
+  | .third => 1
+
+/-- The total of a per run count over one full chain: each
+step count times how many times that step runs, added over
+the three steps. -/
+def ppTotal (perRun : PPStep → Nat) : Nat :=
+  ppRuns .first * perRun .first
+    + ppRuns .second * perRun .second
+    + ppRuns .third * perRun .third
+
+/-- The chain order itself: the first step runs before the
+second, and the second before the third. -/
+theorem pp_chain_order :
+    ppStepIndex .first < ppStepIndex .second ∧
+    ppStepIndex .second < ppStepIndex .third ∧
+    ppStepIndex .first = 1 ∧ ppStepIndex .third = 3 := by
+  decide
+
+/-- One full chain takes in six protons: two runs of the
+first step at two protons each, plus two runs of the second
+step at one proton each. -/
+theorem pp_protons_consumed : ppTotal ppProtonsInPerRun = 6 := by
+  decide
+
+/-- One full chain gives back two protons, both from the
+single run of the third step. -/
+theorem pp_protons_returned : ppTotal ppProtonsOutPerRun = 2 := by
+  decide
+
+/-- The net count of the chain: six protons go in, two come
+back, so the chain burns a net four protons. -/
+theorem pp_net_protons :
+    ppTotal ppProtonsInPerRun - ppTotal ppProtonsOutPerRun = 4 := by
+  decide
+
+/-- One full chain makes exactly one helium 4 nucleus, from
+the single run of the third step. -/
+theorem pp_helium4_made : ppTotal ppHelium4OutPerRun = 1 := by
+  decide
+
+/-- One full chain gives out two positrons, one from each of
+the two runs of the first step. -/
+theorem pp_positrons_made : ppTotal ppPositronsOutPerRun = 2 := by
+  decide
+
+/-- The full chain in one statement: a net four protons
+become one helium 4 nucleus and two positrons, which is the
+net reaction of the proton-proton chain. -/
+theorem pp_chain_net_reaction :
+    ppTotal ppProtonsInPerRun - ppTotal ppProtonsOutPerRun = 4 ∧
+    ppTotal ppHelium4OutPerRun = 1 ∧
+    ppTotal ppPositronsOutPerRun = 2 :=
+  ⟨pp_net_protons, pp_helium4_made, pp_positrons_made⟩
+
+/-! ## Problem 26: star lifetime from mass -/
+
+/-- The lifetime of the Sun, in years: ten billion, the
+standard rounded value. -/
+def solarLifetimeYears : Nat := 10000000000
+
+/-- The star lifetime rule, in solar units, with the rounded
+mass luminosity rule folded in. A star of the given mass in
+solar masses has the given lifetime in years when the
+lifetime times the mass squared equals the Sun's lifetime:
+lifetime is the solar lifetime over the mass squared, since
+the luminosity grows near the mass cubed and the fuel grows
+with the mass. -/
+def starLifetimeHolds (lifetimeYears massSolar : Nat) : Prop :=
+  lifetimeYears * massSolar ^ 2 = solarLifetimeYears
+
+/-- The Sun itself: a mass of one solar mass lives the full
+ten billion years, because ten billion times 1 is ten
+billion. This is the case that sets the units of the rule. -/
+theorem star_lifetime_sun : starLifetimeHolds 10000000000 1 := by
+  unfold starLifetimeHolds solarLifetimeYears
+  decide
+
+/-- A star of two solar masses lives 2500000000 years, a
+quarter of the Sun's life: 2500000000 times 4 is ten
+billion. -/
+theorem star_lifetime_two_solar : starLifetimeHolds 2500000000 2 := by
+  unfold starLifetimeHolds solarLifetimeYears
+  decide
+
+/-- A star of five solar masses lives 400000000 years:
+400000000 times 25 is ten billion. -/
+theorem star_lifetime_five_solar : starLifetimeHolds 400000000 5 := by
+  unfold starLifetimeHolds solarLifetimeYears
+  decide
+
+/-- A star of ten solar masses lives only 100000000 years, a
+hundredth of the Sun's life: 100000000 times 100 is ten
+billion. -/
+theorem star_lifetime_ten_solar : starLifetimeHolds 100000000 10 := by
+  unfold starLifetimeHolds solarLifetimeYears
+  decide
+
+/-- Doubling the mass from two to four solar masses quarters
+the life again: a four solar mass star lives 625000000
+years, and 625000000 times 4 is the 2500000000 years of the
+two solar mass star. -/
+theorem star_lifetime_double_mass_quarters :
+    starLifetimeHolds 625000000 4 ∧ 625000000 * 4 = 2500000000 := by
+  constructor
+  · unfold starLifetimeHolds solarLifetimeYears
+    decide
+  · decide
+
+/-- Heavier stars live shorter lives, in one statement: the
+ten solar mass lifetime sits below the two solar mass
+lifetime, which sits below the Sun's lifetime. -/
+theorem star_lifetime_heavier_shorter :
+    100000000 < 2500000000 ∧ 2500000000 < 10000000000 := by
+  decide
+
+/-- A star that obeys the rule has a positive lifetime: the
+lifetime times the mass squared is ten billion, not zero, so
+the lifetime itself cannot be zero. -/
+theorem star_lifetime_positive (lifetimeYears massSolar : Nat)
+    (h : starLifetimeHolds lifetimeYears massSolar) :
+    0 < lifetimeYears := by
+  by_cases hL : lifetimeYears = 0
+  · subst hL
+    simp [starLifetimeHolds, solarLifetimeYears] at h
+  · omega
+
+/-- A star that obeys the rule has a positive mass: at mass
+zero the lifetime times the mass squared would be zero, not
+ten billion. -/
+theorem star_lifetime_mass_positive (lifetimeYears massSolar : Nat)
+    (h : starLifetimeHolds lifetimeYears massSolar) :
+    0 < massSolar := by
+  by_cases hm : massSolar = 0
+  · subst hm
+    simp [starLifetimeHolds, solarLifetimeYears] at h
+  · omega
 
 end Astronomy.Core

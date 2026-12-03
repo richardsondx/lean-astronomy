@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-astronomy.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 21. Other Lean work covers 3. Neither covers (the gap) 26. Total 50.
+Counts: Science in Lean covers 25. Other Lean work covers 3. Neither covers (the gap) 22. Total 50.
 
 ## Coordinates and time (7)
 
@@ -46,10 +46,10 @@ Counts: Science in Lean covers 21. Other Lean work covers 3. Neither covers (the
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 23 | Stellar class and temperature | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 24 | Hydrostatic balance in a star | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 25 | Proton-proton chain order | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 26 | Star lifetime from mass | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 23 | Stellar class and temperature | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave6, stellarClassLowerK, stellarClassUpperK, tempInStellarClass, stellar_sun_is_G, stellar_hot_star_is_O, stellar_cool_star_is_M, stellar_sun_not_K, stellar_class_intervals_tile, stellar_class_lower_order, stellar_class_intervals_nonempty |
+| 24 | Hydrostatic balance in a star | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave6, hydrostaticBalanceHolds, hydrostatic_example, hydrostatic_smaller_radius, hydrostatic_double_density, hydrostatic_zero_density, hydrostatic_zero_gravity, hydrostatic_family, hydrostatic_weight_balance |
+| 25 | Proton-proton chain order | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave6, PPStep, ppStepIndex, ppRuns, ppProtonsInPerRun, ppProtonsOutPerRun, ppPositronsOutPerRun, ppHelium4OutPerRun, ppTotal, pp_chain_order, pp_protons_consumed, pp_protons_returned, pp_net_protons, pp_helium4_made, pp_positrons_made, pp_chain_net_reaction |
+| 26 | Star lifetime from mass | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave6, solarLifetimeYears, starLifetimeHolds, star_lifetime_sun, star_lifetime_two_solar, star_lifetime_five_solar, star_lifetime_ten_solar, star_lifetime_double_mass_quarters, star_lifetime_heavier_shorter, star_lifetime_positive, star_lifetime_mass_positive |
 | 27 | White dwarf mass limit, Chandrasekhar | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 28 | Supernova types from spectra | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 29 | Sunspot cycle period | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
