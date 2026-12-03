@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-astronomy.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 45. Other Lean work covers 3. Neither covers (the gap) 2. Total 50.
+Counts: Science in Lean covers 47. Other Lean work covers 3. Neither covers (the gap) 0. Total 50.
 
 ## Coordinates and time (7)
 
@@ -87,8 +87,8 @@ Counts: Science in Lean covers 45. Other Lean work covers 3. Neither covers (the
 | 46 | FLRW expansion model | Other Lean work covers | Physlib, Cosmology.FLRW Basic and Age modules, module list checked at physlib.io on 2 Dec 2026 |
 | 47 | Cosmic microwave background temperature | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-03-wave3, cmbTempNowMilliK, cmbTempMilliK, cmb_temp_now, cmb_temp_redshift_one, cmb_temp_redshift_nine, cmb_temp_recombination, cmb_temp_positive, cmb_temp_mono, cmb_temp_step |
 | 48 | Dark energy acceleration sign | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-03-wave3, accelerationSignUnits, universeAccelerates, acceleration_sign_today, acceleration_today, acceleration_sign_matter_only, acceleration_sign_balance_point, acceleration_iff_sign_positive, acceleration_sign_mono_dark_energy, acceleration_sign_double_scale |
-| 49 | Supernova light curve stretch | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 50 | Gravitational wave chirp mass | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 49 | Supernova light curve stretch | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-03-wave5, snRestWidthDays, stretchedWidthTenthDays, stretchHolds, stretched_width_unstretched, stretched_width_broad, stretched_width_narrow, stretched_width_zero_stretch, stretched_width_zero_rest, stretch_holds_template, stretched_width_mono_stretch, stretched_width_mono_rest, stretched_width_double_stretch, stretched_width_add_rest, stretched_width_above_unstretched, stretch_holds_scale_rest |
+| 50 | Gravitational wave chirp mass | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-03-wave5, gwTotalMass, gwChirpNumerator, chirpMassHolds, chirpMassBracket, gw_total_mass_gw150914, chirp_mass_gw150914_bracket, chirp_mass_equal_thirty_bracket, gw150914_chirp_below_total, chirp_numerator_zero_first, chirp_mass_zero, chirp_numerator_swap, chirp_mass_swap, chirp_numerator_mono_first |
 
 ## Counting rule
 
