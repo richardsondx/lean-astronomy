@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-astronomy.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 13. Other Lean work covers 3. Neither covers (the gap) 34. Total 50.
+Counts: Science in Lean covers 17. Other Lean work covers 3. Neither covers (the gap) 30. Total 50.
 
 ## Coordinates and time (7)
 
@@ -26,15 +26,15 @@ Counts: Science in Lean covers 13. Other Lean work covers 3. Neither covers (the
 | 10 | Telescope resolution limit, Rayleigh rule | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave3, rayleighNanoRad, rayleigh_green_100mm, rayleigh_green_200mm, rayleigh_zero_wavelength, rayleigh_mono_wavelength, rayleigh_double_aperture_half |
 | 11 | Signal to noise from exposure time | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave3, signalCounts, snrSquared, snr_hundred_seconds, snr_zero_time, snr_zero_rate, snr_double_time, snr_mono |
 | 12 | Extinction dimming | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave3, extinctedMagnitudeTenths, extinction_zero_airmass, extinction_three_airmasses, extinction_one_airmass, extinction_zero_rate, extinction_mono, extinction_add_airmass |
-| 13 | Colour index and temperature | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 14 | Detector saturation count | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 13 | Colour index and temperature | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave4, colourIndexHundredths, colour_index_sun, colour_index_rigel, colour_index_betelgeuse, colour_index_zero_when_equal, colour_index_swap, colour_index_mono_blue, colour_index_temperature_order |
+| 14 | Detector saturation count | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave4, fullWellElectrons, detectorCounts, detector_counts_below_saturation, detector_counts_saturated, detector_counts_zero_time, detector_counts_le_full_well, detector_counts_eq_full_well, detector_counts_mono |
 
 ## Orbits and the solar system (8)
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 15 | Kepler third law, period and distance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 16 | Kepler second law, equal areas | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 15 | Kepler third law, period and distance | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave4, keplerPeriodSquared, keplerDistanceCubed, keplerThirdHolds, kepler_third_earth, kepler_third_four_au, kepler_third_nine_au, kepler_third_scale_family, kepler_distance_cubed_mono, kepler_third_zero |
+| 16 | Kepler second law, equal areas | Science in Lean covers | richardsondx/lean-astronomy, Core.lean file on branch steward/coverage-2026-12-02-wave4, sweptAreaUnits, swept_area_ten_days, swept_area_zero_interval, swept_area_equal_intervals, swept_area_equal_concrete, swept_area_double_length, swept_area_add_intervals, swept_area_mono |
 | 17 | Escape speed from a planet | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 18 | Tidal locking time sign | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 19 | Central configurations in celestial mechanics | Other Lean work covers | Lean 4 formalisation of central configurations in celestial mechanics, Moulton solutions and Saari derivative, flouzzy/smale-problems record, checked 2 Dec 2026 |

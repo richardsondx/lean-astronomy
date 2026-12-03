@@ -48,6 +48,22 @@ The rules, in the order of the coverage map:
 12. Extinction dimming: air adds extinction in proportion to
     the airmass, so the observed magnitude is the intrinsic
     magnitude plus the extinction per airmass times the airmass.
+13. Colour index and temperature: the colour index is the
+    blue magnitude minus the visual magnitude. Blue stars have
+    a small or negative index and are hot, red stars have a
+    large index and are cool.
+14. Detector saturation count: a detector pixel holds only a
+    fixed charge, the full well. Counts grow with exposure
+    until they reach the full well, and then they stop: the
+    pixel is saturated.
+15. Kepler third law, period and distance: for a planet the
+    square of the orbital period in years equals the cube of
+    the distance in astronomical units, around a star of one
+    solar mass.
+16. Kepler second law, equal areas: the line from the Sun to
+    a planet sweeps out equal areas in equal times, so the
+    area swept depends only on how long the interval is, not
+    on where in the orbit it starts.
 -/
 
 namespace Astronomy.Core
@@ -594,5 +610,258 @@ theorem extinction_add_airmass (intrinsicTenths k a b : Nat) :
   unfold extinctedMagnitudeTenths
   rw [Nat.mul_add]
   omega
+
+/-! ## Problem 13: colour index and temperature -/
+
+/-- The colour index, in hundredths of a magnitude: the blue
+(B) magnitude minus the visual (V) magnitude, both in
+hundredths. A negative or small index means a blue, hot star.
+A large positive index means a red, cool star. The index is a
+difference, so it can be negative, and it is an Int. -/
+def colourIndexHundredths (bHundredths vHundredths : Int) : Int :=
+  bHundredths - vHundredths
+
+/-- The Sun has a colour index of 0.65: measured at 10.65 in
+blue and 10.00 in visual hundredths on a shared scale, the
+index is 65 hundredths. -/
+theorem colour_index_sun :
+    colourIndexHundredths 1065 1000 = 65 := by
+  decide
+
+/-- Rigel, a blue supergiant, has a colour index of about
+-0.03: measured at 9.97 in blue and 10.00 in visual, the
+index is -3 hundredths. A negative index means hot. -/
+theorem colour_index_rigel :
+    colourIndexHundredths 997 1000 = -3 := by
+  decide
+
+/-- Betelgeuse, a red supergiant, has a colour index of
+about 1.85: measured at 11.85 in blue and 10.00 in visual,
+the index is 185 hundredths. A large index means cool. -/
+theorem colour_index_betelgeuse :
+    colourIndexHundredths 1185 1000 = 185 := by
+  decide
+
+/-- Equal blue and visual magnitudes give an index of zero,
+whatever the shared magnitude is. -/
+theorem colour_index_zero_when_equal (m : Int) :
+    colourIndexHundredths m m = 0 := by
+  simp [colourIndexHundredths]
+
+/-- Swapping the two bands flips the sign of the index. -/
+theorem colour_index_swap (b v : Int) :
+    colourIndexHundredths b v = - colourIndexHundredths v b := by
+  unfold colourIndexHundredths
+  omega
+
+/-- At a fixed visual magnitude, a fainter blue measurement
+(a larger blue magnitude number) gives a larger, redder
+index: the index never falls as the blue magnitude grows. -/
+theorem colour_index_mono_blue (b1 b2 v : Int) (h : b1 ≤ b2) :
+    colourIndexHundredths b1 v ≤ colourIndexHundredths b2 v := by
+  unfold colourIndexHundredths
+  omega
+
+/-- The hot star has the smaller index: Rigel at -3
+hundredths sits below the Sun at 65, and the Sun sits below
+Betelgeuse at 185, in the same order as their temperatures
+fall. -/
+theorem colour_index_temperature_order :
+    colourIndexHundredths 997 1000 < colourIndexHundredths 1065 1000 ∧
+    colourIndexHundredths 1065 1000 < colourIndexHundredths 1185 1000 := by
+  decide
+
+/-! ## Problem 14: detector saturation count -/
+
+/-- A typical full well capacity, in electrons: 100000. A
+pixel can hold at most this much charge before it saturates. -/
+def fullWellElectrons : Nat := 100000
+
+/-- The counts a detector pixel records, in electrons: the
+count rate per second times the exposure in seconds, capped
+at the full well. Once the product reaches the full well the
+count stops there, however long the exposure runs. -/
+def detectorCounts (ratePerSec seconds fullWell : Nat) : Nat :=
+  min (ratePerSec * seconds) fullWell
+
+/-- Well below saturation the count is just rate times time:
+100 electrons per second for 10 seconds records 1000. -/
+theorem detector_counts_below_saturation :
+    detectorCounts 100 10 fullWellElectrons = 1000 := by
+  decide
+
+/-- At 1000 electrons per second for 200 seconds the pixel
+would collect 200000 electrons, but the full well is 100000,
+so the recorded count stops at 100000: the pixel saturates. -/
+theorem detector_counts_saturated :
+    detectorCounts 1000 200 fullWellElectrons = fullWellElectrons := by
+  decide
+
+/-- No exposure, no counts, at any rate and any full well. -/
+theorem detector_counts_zero_time (ratePerSec fullWell : Nat) :
+    detectorCounts ratePerSec 0 fullWell = 0 := by
+  simp [detectorCounts]
+
+/-- The recorded count never exceeds the full well: that is
+what saturation means. -/
+theorem detector_counts_le_full_well (ratePerSec seconds fullWell : Nat) :
+    detectorCounts ratePerSec seconds fullWell ≤ fullWell := by
+  unfold detectorCounts
+  exact Nat.min_le_right _ _
+
+/-- Once the incoming charge reaches the full well, the
+recorded count is exactly the full well. -/
+theorem detector_counts_eq_full_well (ratePerSec seconds fullWell : Nat)
+    (h : fullWell ≤ ratePerSec * seconds) :
+    detectorCounts ratePerSec seconds fullWell = fullWell := by
+  unfold detectorCounts
+  exact Nat.min_eq_right h
+
+/-- A longer exposure never lowers the recorded count at a
+fixed rate and full well. -/
+theorem detector_counts_mono (ratePerSec a b fullWell : Nat) (h : a ≤ b) :
+    detectorCounts ratePerSec a fullWell
+      ≤ detectorCounts ratePerSec b fullWell := by
+  unfold detectorCounts
+  have h2 : ratePerSec * a ≤ ratePerSec * b := Nat.mul_le_mul_left ratePerSec h
+  by_cases hle : ratePerSec * b ≤ fullWell
+  · rw [Nat.min_eq_left (by omega), Nat.min_eq_left hle]
+    exact h2
+  · have hfw : fullWell ≤ ratePerSec * b := by omega
+    rw [Nat.min_eq_right hfw]
+    exact Nat.min_le_right _ _
+
+/-! ## Problem 15: Kepler third law, period and distance -/
+
+/-- The square of an orbital period, in years squared. -/
+def keplerPeriodSquared (periodYears : Nat) : Nat :=
+  periodYears ^ 2
+
+/-- The cube of a distance, in astronomical units cubed. -/
+def keplerDistanceCubed (semiMajorAU : Nat) : Nat :=
+  semiMajorAU ^ 3
+
+/-- The Kepler third law, in years and astronomical units
+for a star of one solar mass: the square of the period
+equals the cube of the distance. -/
+def keplerThirdHolds (periodYears semiMajorAU : Nat) : Prop :=
+  keplerPeriodSquared periodYears = keplerDistanceCubed semiMajorAU
+
+/-- The Earth: a period of one year at a distance of one
+astronomical unit, and 1 squared equals 1 cubed. This is the
+case that sets the units of the law. -/
+theorem kepler_third_earth : keplerThirdHolds 1 1 := by
+  unfold keplerThirdHolds keplerPeriodSquared keplerDistanceCubed
+  decide
+
+/-- A planet at four astronomical units has a period of
+eight years: 8 squared is 64 and 4 cubed is 64. -/
+theorem kepler_third_four_au : keplerThirdHolds 8 4 := by
+  unfold keplerThirdHolds keplerPeriodSquared keplerDistanceCubed
+  decide
+
+/-- A planet at nine astronomical units has a period of 27
+years: 27 squared is 729 and 9 cubed is 729. -/
+theorem kepler_third_nine_au : keplerThirdHolds 27 9 := by
+  unfold keplerThirdHolds keplerPeriodSquared keplerDistanceCubed
+  decide
+
+/-- The whole family of exact cases in one statement: at a
+distance of t squared astronomical units the period is t
+cubed years, because (t cubed) squared and (t squared) cubed
+are both t to the sixth. -/
+theorem kepler_third_scale_family (t : Nat) :
+    keplerThirdHolds (t ^ 3) (t ^ 2) := by
+  unfold keplerThirdHolds keplerPeriodSquared keplerDistanceCubed
+  rw [← Nat.pow_mul, ← Nat.pow_mul, Nat.mul_comm 3 2]
+
+/-- A greater distance gives a greater distance cube: the
+right hand side of the law never falls as distance grows. -/
+theorem kepler_distance_cubed_mono (a b : Nat) (h : a ≤ b) :
+    keplerDistanceCubed a ≤ keplerDistanceCubed b := by
+  unfold keplerDistanceCubed
+  exact Nat.pow_le_pow_left h 3
+
+/-- A planet at zero distance has a period of zero in this
+rounded schema: both sides are zero. -/
+theorem kepler_third_zero : keplerThirdHolds 0 0 := by
+  unfold keplerThirdHolds keplerPeriodSquared keplerDistanceCubed
+  decide
+
+/-! ## Problem 16: Kepler second law, equal areas -/
+
+/-- The area swept by the Sun to planet line between two
+days, in whole area units: a constant areal rate per day
+times the number of days in the interval. The rate is
+constant along the orbit, which is the content of the second
+law: the planet moves fast near the Sun and slow far away in
+just the way that keeps this rate fixed. -/
+def sweptAreaUnits (arealRatePerDay startDay endDay : Nat) : Nat :=
+  arealRatePerDay * (endDay - startDay)
+
+/-- At an areal rate of five units per day, ten days sweep
+50 units of area. -/
+theorem swept_area_ten_days : sweptAreaUnits 5 0 10 = 50 := by
+  decide
+
+/-- An interval of no length sweeps no area, at any rate and
+any starting day. -/
+theorem swept_area_zero_interval (arealRatePerDay day : Nat) :
+    sweptAreaUnits arealRatePerDay day day = 0 := by
+  simp [sweptAreaUnits]
+
+/-- Equal areas in equal times, the law itself: two
+intervals of the same length sweep the same area, wherever
+in the orbit they start. -/
+theorem swept_area_equal_intervals
+    (arealRatePerDay startOne startTwo length : Nat) :
+    sweptAreaUnits arealRatePerDay startOne (startOne + length)
+      = sweptAreaUnits arealRatePerDay startTwo (startTwo + length) := by
+  unfold sweptAreaUnits
+  rw [Nat.add_sub_cancel_left, Nat.add_sub_cancel_left]
+
+/-- The same law with numbers: the ten days from day 0 sweep
+the same 50 units as the ten days from day 100, even though
+the planet is on a different part of its orbit. -/
+theorem swept_area_equal_concrete :
+    sweptAreaUnits 5 0 10 = sweptAreaUnits 5 100 110 ∧
+    sweptAreaUnits 5 100 110 = 50 := by
+  decide
+
+/-- Doubling the length of the interval doubles the area
+swept, at any starting day. -/
+theorem swept_area_double_length (arealRatePerDay startDay length : Nat) :
+    sweptAreaUnits arealRatePerDay startDay (startDay + 2 * length)
+      = 2 * sweptAreaUnits arealRatePerDay startDay (startDay + length) := by
+  unfold sweptAreaUnits
+  rw [Nat.add_sub_cancel_left, Nat.add_sub_cancel_left]
+  calc arealRatePerDay * (2 * length)
+      = arealRatePerDay * (length + length) := by
+        congr 1
+        omega
+    _ = arealRatePerDay * length + arealRatePerDay * length :=
+        Nat.mul_add arealRatePerDay length length
+    _ = 2 * (arealRatePerDay * length) := by omega
+
+/-- Areas add over joined intervals: the area from day s to
+day m plus the area from day m to day e is the area from day
+s to day e, when the days are in order. -/
+theorem swept_area_add_intervals (arealRatePerDay s m e : Nat)
+    (h1 : s ≤ m) (h2 : m ≤ e) :
+    sweptAreaUnits arealRatePerDay s m + sweptAreaUnits arealRatePerDay m e
+      = sweptAreaUnits arealRatePerDay s e := by
+  unfold sweptAreaUnits
+  rw [← Nat.mul_add]
+  congr 1
+  omega
+
+/-- A longer interval never sweeps less area at a fixed
+rate and starting day. -/
+theorem swept_area_mono (arealRatePerDay startDay a b : Nat) (h : a ≤ b) :
+    sweptAreaUnits arealRatePerDay startDay a
+      ≤ sweptAreaUnits arealRatePerDay startDay b := by
+  unfold sweptAreaUnits
+  have h3 : a - startDay ≤ b - startDay := Nat.sub_le_sub_right h startDay
+  exact Nat.mul_le_mul_left arealRatePerDay h3
 
 end Astronomy.Core
