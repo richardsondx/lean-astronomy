@@ -196,6 +196,21 @@ The rules, in the order of the coverage map:
     energy share counted twice, the sign of the acceleration
     is twice the dark energy density minus the matter
     density: positive means the expansion accelerates.
+49. Supernova light curve stretch: a type Ia supernova
+    light curve is a stretched or squeezed copy of the
+    template curve. The stretch factor, counted in tenths,
+    multiplies the rest frame width: the observed width in
+    tenth days is the rest width in days times the stretch
+    in tenths, so a stretch above ten tenths gives a
+    broader, slower light curve and a stretch below ten
+    tenths gives a narrower, faster one.
+50. Gravitational wave chirp mass: a merging pair of
+    compact objects radiates gravitational waves whose
+    rising pitch is set by one mass combination, the chirp
+    mass: the fifth power of the chirp mass times the total
+    mass equals the cube of the product of the two masses.
+    That one combination is what the wave measures first,
+    before the two masses can be split apart.
 -/
 
 namespace Astronomy.Core
@@ -3025,5 +3040,251 @@ theorem acceleration_sign_double_scale
       = 2 * accelerationSignUnits matterDensity darkEnergyDensity := by
   unfold accelerationSignUnits
   omega
+
+/-! ## Problem 49: supernova light curve stretch -/
+
+/-- The rest frame width of the template type Ia light
+curve, in days: 20 days in the rounded table here. Every
+observed curve is this template stretched or squeezed. -/
+def snRestWidthDays : Nat := 20
+
+/-- The observed width of a stretched light curve, in
+tenth days: the rest width in days times the stretch
+factor in tenths. A stretch of 10 tenths is the template
+itself, a stretch of 13 tenths is a curve three tenths
+broader, and a stretch of 8 tenths is a narrower curve.
+Working in tenth days keeps the stretch multiplication
+exact in whole numbers. -/
+def stretchedWidthTenthDays (restWidthDays stretchTenths : Nat) : Nat :=
+  restWidthDays * stretchTenths
+
+/-- The stretch condition: an observed width in tenth
+days fits a rest width and a stretch when it is the
+stretched width of the two. -/
+def stretchHolds (restWidthDays stretchTenths observedTenthDays : Nat) : Prop :=
+  observedTenthDays = stretchedWidthTenthDays restWidthDays stretchTenths
+
+/-- The template at its own stretch: a rest width of 20
+days at a stretch of 10 tenths gives 200 tenth days,
+which is 20 days back again. -/
+theorem stretched_width_unstretched :
+    stretchedWidthTenthDays snRestWidthDays 10 = 200 := by
+  decide
+
+/-- A broad curve: the template at a stretch of 13 tenths
+gives 260 tenth days, 26 days. Broad curves belong to the
+brighter supernovae, the Phillips relation in one case. -/
+theorem stretched_width_broad :
+    stretchedWidthTenthDays snRestWidthDays 13 = 260 := by
+  decide
+
+/-- A narrow curve: the template at a stretch of 8 tenths
+gives 160 tenth days, 16 days, a fast faint curve. -/
+theorem stretched_width_narrow :
+    stretchedWidthTenthDays snRestWidthDays 8 = 160 := by
+  decide
+
+/-- A stretch of zero tenths flattens the curve to no
+width at all, whatever the rest width: no stretch factor,
+no curve. -/
+theorem stretched_width_zero_stretch (restWidthDays : Nat) :
+    stretchedWidthTenthDays restWidthDays 0 = 0 := by
+  simp [stretchedWidthTenthDays]
+
+/-- A template of zero width stays at zero width under
+every stretch: stretching nothing gives nothing. -/
+theorem stretched_width_zero_rest (stretchTenths : Nat) :
+    stretchedWidthTenthDays 0 stretchTenths = 0 := by
+  simp [stretchedWidthTenthDays]
+
+/-- The broad case in the stretch condition form: a rest
+width of 20 days at a stretch of 12 tenths fits an
+observed width of 240 tenth days, 24 days. -/
+theorem stretch_holds_template : stretchHolds 20 12 240 := by
+  unfold stretchHolds stretchedWidthTenthDays
+  decide
+
+/-- A larger stretch never gives a narrower curve at a
+fixed rest width: more stretch means a broader curve,
+never a narrower one. -/
+theorem stretched_width_mono_stretch (restWidthDays a b : Nat) (h : a ≤ b) :
+    stretchedWidthTenthDays restWidthDays a
+      ≤ stretchedWidthTenthDays restWidthDays b := by
+  unfold stretchedWidthTenthDays
+  exact Nat.mul_le_mul_left restWidthDays h
+
+/-- A wider template never gives a narrower curve at a
+fixed stretch: the stretched width grows with the rest
+width it starts from. -/
+theorem stretched_width_mono_rest (stretchTenths a b : Nat) (h : a ≤ b) :
+    stretchedWidthTenthDays a stretchTenths
+      ≤ stretchedWidthTenthDays b stretchTenths := by
+  unfold stretchedWidthTenthDays
+  exact Nat.mul_le_mul_right stretchTenths h
+
+/-- Doubling the stretch doubles the observed width, at
+a fixed rest width: the stretch acts by plain proportion,
+with no bend in it. -/
+theorem stretched_width_double_stretch (restWidthDays stretchTenths : Nat) :
+    stretchedWidthTenthDays restWidthDays (2 * stretchTenths)
+      = 2 * stretchedWidthTenthDays restWidthDays stretchTenths := by
+  unfold stretchedWidthTenthDays
+  calc restWidthDays * (2 * stretchTenths)
+      = restWidthDays * (stretchTenths + stretchTenths) := by
+        congr 1
+        omega
+    _ = restWidthDays * stretchTenths + restWidthDays * stretchTenths :=
+        Nat.mul_add restWidthDays stretchTenths stretchTenths
+    _ = 2 * (restWidthDays * stretchTenths) := by omega
+
+/-- The stretched width adds over the rest width: a
+template built from two parts side by side stretches to
+the sum of the two stretched parts. -/
+theorem stretched_width_add_rest (a b stretchTenths : Nat) :
+    stretchedWidthTenthDays (a + b) stretchTenths
+      = stretchedWidthTenthDays a stretchTenths
+        + stretchedWidthTenthDays b stretchTenths := by
+  unfold stretchedWidthTenthDays
+  exact Nat.add_mul a b stretchTenths
+
+/-- Every stretch above ten tenths gives a curve broader
+than the template itself, for any template of positive
+width: above ten tenths is exactly what broader means. -/
+theorem stretched_width_above_unstretched
+    (restWidthDays stretchTenths : Nat)
+    (hr : 0 < restWidthDays) (hs : 10 < stretchTenths) :
+    stretchedWidthTenthDays restWidthDays 10
+      < stretchedWidthTenthDays restWidthDays stretchTenths := by
+  have h11 : stretchedWidthTenthDays restWidthDays 11
+      = stretchedWidthTenthDays restWidthDays 10 + restWidthDays := by
+    unfold stretchedWidthTenthDays
+    omega
+  have hmono : stretchedWidthTenthDays restWidthDays 11
+      ≤ stretchedWidthTenthDays restWidthDays stretchTenths :=
+    stretched_width_mono_stretch restWidthDays 11 stretchTenths (by omega)
+  omega
+
+/-- The stretch condition scales with the template: if a
+width fits a rest width at a stretch, then the same
+width scaled by a factor fits the scaled rest width at
+the same stretch. One stretch rule covers the whole
+family of rescaled templates. -/
+theorem stretch_holds_scale_rest
+    (t restWidthDays stretchTenths observedTenthDays : Nat)
+    (h : stretchHolds restWidthDays stretchTenths observedTenthDays) :
+    stretchHolds (t * restWidthDays) stretchTenths (t * observedTenthDays) := by
+  unfold stretchHolds stretchedWidthTenthDays at *
+  rw [h]
+  exact (Nat.mul_assoc t restWidthDays stretchTenths).symm
+
+/-! ## Problem 50: gravitational wave chirp mass -/
+
+/-- The total mass of a merging pair, in whole solar
+masses: the sum of the two masses. The total is one of
+the two ingredients of the chirp mass rule. -/
+def gwTotalMass (mass1 mass2 : Nat) : Nat :=
+  mass1 + mass2
+
+/-- The mass combination a gravitational wave measures,
+in whole units: the cube of the product of the two
+masses. The chirp mass rule says this combination is
+the fifth power of the chirp mass times the total mass,
+so the rising pitch of the wave reads this number off
+first. -/
+def gwChirpNumerator (mass1 mass2 : Nat) : Nat :=
+  (mass1 * mass2) ^ 3
+
+/-- The chirp mass condition: a chirp mass fits two
+masses when its fifth power times the total mass equals
+the cube of the product of the masses. This is the chirp
+mass formula with the fifth root cleared: chirp mass to
+the five, times total mass, is product cubed. -/
+def chirpMassHolds (mass1 mass2 chirpMass : Nat) : Prop :=
+  chirpMass ^ 5 * gwTotalMass mass1 mass2 = gwChirpNumerator mass1 mass2
+
+/-- The chirp mass bracket: a pair of masses has its
+chirp mass between two whole values when the measured
+combination sits strictly between the fifth power of
+the low value times the total mass and the fifth power
+of the high value times the total mass. A bracket pins
+the chirp mass to a whole unit interval with no roots
+taken anywhere. -/
+def chirpMassBracket (mass1 mass2 low high : Nat) : Prop :=
+  low ^ 5 * gwTotalMass mass1 mass2 < gwChirpNumerator mass1 mass2
+    ∧ gwChirpNumerator mass1 mass2 < high ^ 5 * gwTotalMass mass1 mass2
+
+/-- The total mass of the first detected merger, the
+GW150914 pair in rounded solar masses: 36 and 29 make a
+total of 65. -/
+theorem gw_total_mass_gw150914 : gwTotalMass 36 29 = 65 := by
+  decide
+
+/-- The chirp mass of the GW150914 pair sits between 28
+and 29 solar masses: the measured combination, 1044
+cubed, lies strictly between 28 to the five times 65 and
+29 to the five times 65. The accepted value, about 28,
+sits in this bracket. -/
+theorem chirp_mass_gw150914_bracket : chirpMassBracket 36 29 28 29 := by
+  unfold chirpMassBracket gwTotalMass gwChirpNumerator
+  decide
+
+/-- Two equal masses of 30 solar masses have a chirp
+mass between 26 and 27: the measured combination, 900
+cubed, lies strictly between 26 to the five times 60 and
+27 to the five times 60. An equal pair always chirps
+below either mass, here below 30 by a clear margin. -/
+theorem chirp_mass_equal_thirty_bracket : chirpMassBracket 30 30 26 27 := by
+  unfold chirpMassBracket gwTotalMass gwChirpNumerator
+  decide
+
+/-- The chirp mass of the GW150914 bracket sits below
+the total mass of the pair: the high end of the bracket,
+29, is less than the total, 65. The wave reads off a
+mass smaller than the whole system. -/
+theorem gw150914_chirp_below_total : 29 < gwTotalMass 36 29 := by
+  decide
+
+/-- A pair with a zero first mass has a zero measured
+combination, at any second mass: one member missing,
+nothing merges, no chirp. -/
+theorem chirp_numerator_zero_first (mass2 : Nat) :
+    gwChirpNumerator 0 mass2 = 0 := by
+  simp [gwChirpNumerator]
+
+/-- The zero pair fits the chirp mass condition with a
+chirp mass of zero, at any second mass: zero to the five
+times the total is zero, and the product cubed is zero,
+so the two sides agree. -/
+theorem chirp_mass_zero (mass2 : Nat) : chirpMassHolds 0 mass2 0 := by
+  simp [chirpMassHolds, gwTotalMass, gwChirpNumerator]
+
+/-- The measured combination does not care which mass is
+named first: the product of the masses is the same
+either way round, so its cube is too. -/
+theorem chirp_numerator_swap (mass1 mass2 : Nat) :
+    gwChirpNumerator mass1 mass2 = gwChirpNumerator mass2 mass1 := by
+  unfold gwChirpNumerator
+  rw [Nat.mul_comm mass1 mass2]
+
+/-- The chirp mass condition does not care which mass is
+named first either: a chirp mass that fits the pair in
+one order fits it in the other order, since both the
+total and the product are unchanged by the swap. -/
+theorem chirp_mass_swap (mass1 mass2 chirpMass : Nat)
+    (h : chirpMassHolds mass1 mass2 chirpMass) :
+    chirpMassHolds mass2 mass1 chirpMass := by
+  unfold chirpMassHolds gwTotalMass gwChirpNumerator at *
+  rw [Nat.add_comm mass2 mass1, Nat.mul_comm mass2 mass1]
+  exact h
+
+/-- A heavier first mass never gives a smaller measured
+combination at a fixed second mass: the product grows
+with either mass, and its cube grows with the product.
+Heavier pairs chirp with a larger measured combination. -/
+theorem chirp_numerator_mono_first (mass2 a b : Nat) (h : a ≤ b) :
+    gwChirpNumerator a mass2 ≤ gwChirpNumerator b mass2 := by
+  unfold gwChirpNumerator
+  have hm : a * mass2 ≤ b * mass2 := Nat.mul_le_mul_right mass2 h
+  exact Nat.pow_le_pow_left hm 3
 
 end Astronomy.Core
