@@ -1,5 +1,6 @@
 import Astronomy.Floor
 import Astronomy.Core
+import Astronomy.Definitions
 
 /-!
 # lean-astronomy
