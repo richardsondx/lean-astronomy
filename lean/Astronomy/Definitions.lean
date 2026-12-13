@@ -68,11 +68,23 @@ On the horizon itself (altitude zero) does not count. -/
 def HorizonCoords.aboveHorizon (p : HorizonCoords) : Prop :=
   0 < p.altitudeMilliDeg
 
-/-- API convenience, not a result: `aboveHorizon` unfolds to the
-altitude test, for every horizon coordinate. -/
-theorem horizon_above_iff (p : HorizonCoords) :
-    p.aboveHorizon ↔ 0 < p.altitudeMilliDeg :=
-  Iff.rfl
+/-- Monotonicity of being above the horizon: a body at a lower
+or equal altitude than a body that is not above the horizon is
+itself not above the horizon. -/
+theorem horizon_not_above_of_altitude_le (p q : HorizonCoords)
+    (h : p.altitudeMilliDeg ≤ q.altitudeMilliDeg)
+    (hq : ¬ q.aboveHorizon) : ¬ p.aboveHorizon := by
+  unfold HorizonCoords.aboveHorizon at *
+  omega
+
+/-- The declination of any equatorial coordinate is at most
+90000 milli-degrees in absolute value: the bundled bounds keep
+every value of the type between the two celestial poles. -/
+theorem equatorial_natAbs_dec_le (c : EquatorialCoords) :
+    c.decMilliDeg.natAbs ≤ 90000 := by
+  have h1 := c.dec_ge
+  have h2 := c.dec_le
+  omega
 
 /-- A passband: the blue (B) or visual (V) band a magnitude is
 measured in. -/
@@ -95,6 +107,22 @@ shared tags. -/
 structure TypedMagnitude (band : Passband) (scale : MagnitudeScale) where
   tenths : Int
   deriving DecidableEq, Repr
+
+/-- The same reading as a Floor magnitude: the conversion drops
+the passband and scale tags, which is exactly the information
+the Floor type cannot carry. -/
+def TypedMagnitude.toFloorMagnitude {band : Passband}
+    {scale : MagnitudeScale} (m : TypedMagnitude band scale) :
+    Astronomy.Floor.Magnitude :=
+  { tenths := m.tenths }
+
+/-- A Floor magnitude reading tagged with a passband and a
+scale. The caller supplies the tags, because the Floor type
+does not record them. -/
+def TypedMagnitude.ofFloorMagnitude (band : Passband)
+    (scale : MagnitudeScale) (m : Astronomy.Floor.Magnitude) :
+    TypedMagnitude band scale :=
+  { tenths := m.tenths }
 
 /-- Brightness order on magnitudes of one passband and one
 scale: a smaller magnitude number is the brighter body. This is
